@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商城交易订单履约执行跟踪看板</title>
+<style>
+/* ============ 色板令牌（dataviz 参考色板，明暗双作用域） ============ */
+:root{
+  color-scheme:light;
+  --surface:#ffffff; --page:#f9f9f9;
+  --ink:#191919; --ink2:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2;
+  --series:#257de0;
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+  --ok-text:#006c10; --bad-text:#dc3c3d;
+  --border:rgba(11,11,11,.10);
+  --band-1:#6aabf1; --band-2:#338ced; --band-3:#2370cd; --band-4:#1757ac;
+  --hover-wash:rgba(37,125,224,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --surface:#191919; --page:#0b0b0b;
+    --ink:#efefef; --ink2:#9c9c9c;
+    --grid:#303030; --axis:#474747;
+    --series:#338ced;
+    --ok-text:#53c556; --bad-text:#eb6263;
+    --band-1:#84b9f3; --band-2:#519ced; --band-3:#257de0; --band-4:#1757ac;
+    --border:rgba(255,255,255,.10);
+    --hover-wash:rgba(51,140,237,.14);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface:#191919; --page:#0b0b0b;
+  --ink:#efefef; --ink2:#9c9c9c;
+  --grid:#303030; --axis:#474747;
+  --series:#338ced;
+  --ok-text:#53c556; --bad-text:#eb6263;
+  --band-1:#84b9f3; --band-2:#519ced; --band-3:#257de0; --band-4:#1757ac;
+  --border:rgba(255,255,255,.10);
+  --hover-wash:rgba(51,140,237,.14);
+}
+
+/* ============ 基础 ============ */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--page); color:var(--ink);
+}
+.viz-root{max-width:1360px;margin:0 auto;padding:20px 16px 56px}
+:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+
+/* ============ 页头 ============ */
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.page-head h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.5px}
+.page-sub{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+.head-tools{display:flex;align-items:center;gap:10px}
+.data-asof{font-size:12.5px;color:var(--ink2)}
+.ghost-btn{
+  border:1px solid var(--border);background:var(--surface);color:var(--ink2);
+  border-radius:6px;height:28px;padding:0 10px;font:inherit;font-size:12.5px;cursor:pointer;
+}
+.ghost-btn:hover{color:var(--ink);border-color:var(--axis)}
+
+/* ============ 筛选区（常用 + 高级，置于全部内容之上） ============ */
+.filters{
+  display:flex;flex-direction:column;gap:10px;
+  margin:18px 0 4px;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+}
+.filter-line{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.filters-advanced{padding-top:10px;border-top:1px solid var(--grid)}
+.filters label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.filters select,.filters input{
+  height:30px;border:1px solid var(--axis);border-radius:6px;
+  background:var(--surface);color:var(--ink);padding:0 8px;font:inherit;font-size:13px;
+}
+.filters input[type="search"]{min-width:200px;flex:1 1 180px}
+.filters input[type="number"]{width:88px}
+.filters input[type="date"]{width:138px}
+.filters .reset-btn{margin-left:auto}
+.ms{position:relative}
+.ms summary{
+  list-style:none;cursor:pointer;min-width:128px;height:30px;display:inline-flex;align-items:center;
+  border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink);
+  padding:0 26px 0 8px;font-size:13px;position:relative;
+}
+.ms summary::-webkit-details-marker{display:none}
+.ms summary::after{content:'▾';position:absolute;right:8px;color:var(--ink2);font-size:11px}
+.ms[open] summary{border-color:var(--series)}
+.ms-list{
+  position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:190px;max-height:260px;overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.ms-item{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:5px;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.ms-item:hover{background:var(--hover-wash)}
+.ms-item input{margin:0}
+
+/* ============ KPI 行 ============ */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:5px;min-height:118px}
+.tile.hero{grid-column:span 2;justify-content:space-between}
+@media (max-width:840px){.tile.hero{grid-column:auto}}
+.t-label{font-size:13px;color:var(--ink2)}
+.t-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.t-value{font-size:28px;font-weight:600;line-height:1.05}
+.tile.hero .t-value{font-size:48px}
+.t-unit{font-size:13px;color:var(--ink2);font-weight:400}
+.t-sub{font-size:12px;color:var(--ink2)}
+.t-delta{font-size:12px;font-weight:600}
+.delta-bad{color:var(--bad-text)}
+.delta-good{color:var(--ok-text)}
+.delta-neutral{color:var(--ink2);font-weight:400}
+.spark{width:100%;height:26px;display:block;margin-top:2px}
+
+/* ============ 徽章（图标 + 文字，状态不靠颜色单独表达） ============ */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 6px;border-radius:999px;font-size:12px;line-height:1.6;white-space:nowrap;border:1px solid var(--border);color:var(--ink)}
+.chip svg{width:12px;height:12px;flex:none}
+.chip.crit{background:rgba(220,60,61,.10)}   .chip.crit svg{color:var(--crit)}
+.chip.serious{background:rgba(241,138,89,.12)} .chip.serious svg{color:var(--serious)}
+.chip.warn{background:rgba(251,179,21,.16)}  .chip.warn svg{color:var(--warn)}
+.chip.good{background:rgba(10,172,35,.10)}   .chip.good svg{color:var(--good)}
+.chip.neutral{background:rgba(128,128,128,.10)} .chip.neutral svg{color:var(--ink2)}
+
+/* ============ 卡片 ============ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:14px}
+.cards-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.cards-3 .card{margin-top:0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-head h2{font-size:15px;margin:0;font-weight:600}
+.card-sub{font-size:12px;color:var(--ink2);margin:3px 0 0}
+.view-toggle{
+  border:1px solid var(--border);background:transparent;color:var(--ink2);
+  border-radius:6px;height:26px;min-width:28px;padding:0 8px;font:inherit;font-size:12px;cursor:pointer;flex:none;
+}
+.view-toggle:hover{color:var(--ink);border-color:var(--axis)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:10px 0 6px;flex-wrap:wrap}
+.legend .key{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.card-body{margin-top:4px}
+.cv.cv-table{margin-top:2px}
+.cv[hidden]{display:none}
+
+/* ============ 水平条行 ============ */
+.bar-row{
+  display:grid;grid-template-columns:96px 1fr max-content;gap:10px;align-items:center;
+  padding:4px 6px;border-radius:6px;min-height:30px;
+}
+@media (max-width:720px){.bar-row{grid-template-columns:76px 1fr max-content}}
+.bar-row.clickable{cursor:pointer}
+.bar-row.clickable:hover{background:var(--hover-wash)}
+.bar-row.active{background:var(--hover-wash);outline:1px solid var(--series);outline-offset:-1px}
+.bar-label{text-align:right}
+.bl-name{font-size:13px;color:var(--ink);white-space:nowrap}
+.bl-sub{font-size:11px;color:var(--ink2);white-space:nowrap}
+.bar-track{position:relative;height:18px}
+.seg{position:absolute;top:0;height:18px}
+.seg.main{left:0;border-radius:0 4px 4px 0}
+.seg.main.inner{border-radius:0}
+.seg.late{border-radius:0 4px 4px 0}
+.seg .in-label{
+  position:absolute;left:6px;top:50%;transform:translateY(-50%);
+  font-size:11px;color:#fff;line-height:1;font-variant-numeric:tabular-nums;
+}
+.bar-val{font-size:13px;color:var(--ink);font-weight:600;min-width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.bar-note{font-size:11px;color:var(--ink2);font-weight:400}
+
+/* ============ 仪表行（供应商） ============ */
+.meter-row{
+  display:grid;grid-template-columns:88px 1fr max-content;gap:10px;align-items:center;
+  padding:4px 6px;border-radius:6px;min-height:30px;cursor:pointer;
+}
+.meter-row:hover{background:var(--hover-wash)}
+.meter-row.active{background:var(--hover-wash);outline:1px solid var(--series);outline-offset:-1px}
+.meter-name{font-size:12.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter-track{height:8px;border-radius:999px;position:relative}
+.meter-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;min-width:2px}
+.meter-meta{font-size:12px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter-meta b{color:var(--ink);font-weight:600}
+
+/* ============ 表格 ============ */
+.tv{font-size:13px;width:100%;border-collapse:collapse}
+.tv th,.tv td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left}
+.tv th{color:var(--ink2);font-weight:600;white-space:nowrap}
+.tv td:last-child,.tv th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto;max-height:480px;border:1px solid var(--grid);border-radius:8px;margin-top:8px}
+table.grid-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1100px}
+table.grid-table th{
+  position:sticky;top:0;background:var(--surface);z-index:1;
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--axis);
+  color:var(--ink2);font-weight:600;white-space:nowrap;
+}
+table.grid-table th button{
+  all:unset;cursor:pointer;display:inline-flex;gap:3px;color:inherit;font:inherit;
+}
+table.grid-table th button:hover{color:var(--ink)}
+table.grid-table th .arrow{font-size:10px}
+table.grid-table td{padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.grid-table td.num,table.grid-table th.num{text-align:right}
+table.grid-table td.item-cell{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+table.grid-table td.due-late{color:var(--bad-text);font-weight:600}
+table.grid-table tbody tr{cursor:pointer}
+table.grid-table tbody tr:hover{background:var(--hover-wash)}
+table.grid-table tbody tr:focus-visible{outline:2px solid var(--series);outline-offset:-2px}
+
+/* ============ 趋势图 ============ */
+.trend-svg{display:block;touch-action:none}
+.trend-wrap{position:relative;margin-top:6px}
+
+/* ============ 提示浮层 ============ */
+.tooltip{
+  position:fixed;z-index:60;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;font-size:12px;pointer-events:none;max-width:280px;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.tt-title{color:var(--ink2);margin-bottom:4px}
+.tt-row{display:flex;align-items:center;gap:6px;margin:2px 0}
+.tt-key{width:10px;height:3px;border-radius:1px;flex:none}
+.tt-val{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.tt-lab{color:var(--ink2)}
+
+/* ============ 弹窗 ============ */
+dialog{
+  border:none;border-radius:12px;padding:0;max-width:660px;width:calc(100vw - 40px);
+  background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.28);
+}
+dialog::backdrop{background:rgba(11,11,11,.45)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--grid)}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:16px 18px;max-height:72vh;overflow:auto}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.info-grid .cell .k{display:block;font-size:11.5px;color:var(--ink2)}
+.info-grid .cell .v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.tl-title{font-size:13px;font-weight:600;margin:18px 0 10px}
+.timeline{padding-left:4px}
+.tl-item{position:relative;padding:0 0 14px 24px;border-left:2px solid var(--grid);margin-left:8px}
+.tl-item:last-child{border-left-color:transparent;padding-bottom:2px}
+.tl-dot{
+  position:absolute;left:-7px;top:1px;width:12px;height:12px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--series);
+}
+.tl-item.done .tl-dot{background:var(--series)}
+.tl-item.current .tl-dot{background:var(--series);box-shadow:0 0 0 3px var(--hover-wash)}
+.tl-item.planned .tl-dot{border-radius:2px;border-color:var(--ink);width:10px;height:10px;left:-6px}
+.tl-stage{font-size:13px;font-weight:600}
+.tl-date{font-size:12px;color:var(--ink2);margin-left:8px}
+.tl-dur{display:block;font-size:11.5px;color:var(--ink2)}
+.tl-note{display:block;font-size:12px;color:var(--crit);font-weight:600;margin-top:2px}
+.tl-note2{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.reason-box{margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;background:var(--page)}
+.reason-box .rb-t{font-weight:600;margin-bottom:2px}
+
+/* ============ 空态 ============ */
+.empty{padding:30px 10px;text-align:center;color:var(--ink2);font-size:13px}
+
+/* ============ forced-colors 兜底 ============ */
+@media (forced-colors:active){
+  .seg,.meter-fill,.swatch{border:1px solid CanvasText}
+  .chip{border:1px solid CanvasText}
+  .tl-dot{border-color:CanvasText}
+}
+</style>
+</head>
+<body>
+<div class="viz-root" id="app">
+
+  <header class="page-head">
+    <div>
+      <h1>商城交易订单履约执行跟踪看板</h1>
+      <p class="page-sub" id="pageSub">供应商接单后的履约交付进展 · 超期订单 · 卡点环节</p>
+    </div>
+    <div class="head-tools">
+      <span class="data-asof" id="asof"></span>
+      <button class="ghost-btn" id="themeBtn" type="button">主题：自动</button>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="看板筛选">
+    <div class="filter-line">
+      <label>日期字段
+        <select id="fDateField">
+          <option value="order">下单日</option>
+          <option value="accept">接单日</option>
+          <option value="planned">计划到货</option>
+          <option value="actual">实际到货</option>
+          <option value="completed">完成日</option>
+        </select>
+      </label>
+      <label>快捷时间
+        <select id="fPreset">
+          <option value="all">全部</option>
+          <option value="7">近7天</option>
+          <option value="30">近30天</option>
+          <option value="90">近90天</option>
+          <option value="180">近180天</option>
+        </select>
+      </label>
+      <label>开始 <input id="fDateStart" type="date"></label>
+      <label>结束 <input id="fDateEnd" type="date"></label>
+      <label>供应商
+        <details class="ms" id="msSuppliers"><summary>全部</summary><div class="ms-list" id="msSuppliersList"></div></details>
+      </label>
+      <label>当前环节
+        <details class="ms" id="msStages"><summary>全部</summary><div class="ms-list" id="msStagesList"></div></details>
+      </label>
+      <label>风险
+        <details class="ms" id="msRisks"><summary>全部</summary><div class="ms-list" id="msRisksList"></div></details>
+      </label>
+      <input id="fSearch" type="search" placeholder="搜索订单号 / 供应商 / 商品" aria-label="搜索订单号、供应商或商品">
+      <button class="ghost-btn reset-btn" id="fReset" type="button">重置筛选</button>
+    </div>
+    <div class="filter-line filters-advanced" aria-label="高级筛选">
+      <label>延迟原因
+        <details class="ms" id="msReasons"><summary>全部</summary><div class="ms-list" id="msReasonsList"></div></details>
+      </label>
+      <label>超期天数
+        <input id="fOverdueMin" type="number" min="0" step="1" placeholder="最小"> —
+        <input id="fOverdueMax" type="number" min="0" step="1" placeholder="最大">
+      </label>
+      <label>剩余天数
+        <input id="fRemainMin" type="number" step="1" placeholder="最小"> —
+        <input id="fRemainMax" type="number" step="1" placeholder="最大">
+      </label>
+      <label>环节滞留 ≥
+        <input id="fDwellMin" type="number" min="0" step="1" placeholder="天数">
+      </label>
+      <label>金额
+        <input id="fAmountMin" type="number" min="0" step="1000" placeholder="最小"> —
+        <input id="fAmountMax" type="number" min="0" step="1000" placeholder="最大">
+      </label>
+    </div>
+  </div>
+
+  <main>
+    <section class="kpi-row" id="kpiRow" aria-label="关键指标"></section>
+
+    <section class="card" id="pipelineCard" aria-labelledby="pipelineTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="pipelineTitle">履约链路 · 各环节订单分布</h2>
+          <p class="card-sub">接单后各环节在途订单（含已完成）；点击行按该环节筛选，再次点击取消</p>
+        </div>
+        <button class="view-toggle" data-card="pipeline" type="button" aria-pressed="false" title="切换表格视图">表</button>
+      </div>
+      <div class="legend" id="pipelineLegend">
+        <span class="key"><span class="swatch" style="background:var(--series)"></span>各环节订单</span>
+        <span class="key"><span class="swatch" style="background:var(--crit)"></span>其中超期</span>
+      </div>
+      <div class="card-body" id="pipelineBody"></div>
+    </section>
+
+    <div class="cards-3">
+      <section class="card" id="bandsCard" aria-labelledby="bandsTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="bandsTitle">超期天数分布</h2>
+            <p class="card-sub">进行中超期订单按超期时长分档</p>
+          </div>
+          <button class="view-toggle" data-card="bands" type="button" aria-pressed="false" title="切换表格视图">表</button>
+        </div>
+        <div class="card-body" id="bandsBody"></div>
+      </section>
+
+      <section class="card" id="reasonsCard" aria-labelledby="reasonsTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="reasonsTitle">超期原因分布</h2>
+            <p class="card-sub">误期订单的延迟原因（含曾超期完成）</p>
+          </div>
+          <button class="view-toggle" data-card="reasons" type="button" aria-pressed="false" title="切换表格视图">表</button>
+        </div>
+        <div class="card-body" id="reasonsBody"></div>
+      </section>
+
+      <section class="card" id="suppliersCard" aria-labelledby="suppliersTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="suppliersTitle">供应商履约</h2>
+            <p class="card-sub">按时交付率（按已完成订单），最差在前；点击行按供应商筛选</p>
+          </div>
+          <button class="view-toggle" data-card="suppliers" type="button" aria-pressed="false" title="切换表格视图">表</button>
+        </div>
+        <div class="card-body" id="suppliersBody"></div>
+      </section>
+    </div>
+
+    <section class="card" id="trendCard" aria-labelledby="trendTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="trendTitle">超期订单数趋势<span id="trendRange"></span></h2>
+          <p class="card-sub">每日/每周仍处超期状态的订单数（受维度筛选作用）</p>
+        </div>
+        <button class="view-toggle" data-card="trend" type="button" aria-pressed="false" title="切换表格视图">表</button>
+      </div>
+      <div class="card-body" id="trendBody"></div>
+    </section>
+
+    <section class="card" id="tableCard" aria-labelledby="tableTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="tableTitle">订单履约明细</h2>
+          <p class="card-sub">默认按超期天数降序 · 点击列头排序 · 点击行查看履约详情</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="grid-table" id="ordersTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="orderModal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">订单履约详情</h3>
+      <button class="ghost-btn" id="modalClose" type="button">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </dialog>
+
+</div>
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ================================================================
+ * 一、工具（纯函数，不触碰 DOM —— 便于 Node 环境校验数据）
+ * ================================================================ */
+var DAY = 86400000;
+function midnight(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+var TODAY = midnight(new Date());
+function dayOff(n){ return new Date(TODAY.getTime() + n * DAY); }
+function addD(d, n){ return new Date(d.getTime() + n * DAY); }
+function diffDays(a, b){ return Math.round((b.getTime() - a.getTime()) / DAY); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function fmtDate(d){ return d ? d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) : '—'; }
+function fmtDateShort(d){ return (d.getMonth()+1) + '/' + d.getDate(); }
+function fmt1(x){ return Math.round(x * 10) / 10; }
+function fmtCNY(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); }
+function mulberry32(seed){
+  return function(){
+    var t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var rng = mulberry32(20261201);
+function ri(a, b){ return a + Math.floor(rng() * (b - a + 1)); }
+
+/* ================================================================
+ * 二、常量
+ * ================================================================ */
+var STAGES = ['备货中','待发货','运输中','已到货','待验收','已完成'];
+var STAGE_IDX = {}; STAGES.forEach(function(s, i){ STAGE_IDX[s] = i; });
+
+var RISK_LABEL = {
+  overdue:'已超期', arrivedLate:'到货超期', warn:'预警', ok:'正常',
+  doneOk:'已按时完成', doneLate:'曾超期完成'
+};
+var RISK_CHIP = { overdue:'crit', arrivedLate:'serious', warn:'warn', ok:'neutral', doneOk:'good', doneLate:'neutral' };
+var RISK_RANK = { overdue:6, arrivedLate:5, warn:4, ok:3, doneLate:2, doneOk:1 };
+
+var SUPPLIERS = [
+  { name:'宏发精密制造', item:'伺服电机 MF400',      unit:790,  qtyBase:200 },
+  { name:'联创电子科技', item:'PLC 控制模块 CX32',   unit:1240, qtyBase:60 },
+  { name:'中远工业设备', item:'工业传感器 PT12',      unit:168,  qtyBase:500 },
+  { name:'华信包装材料', item:'瓦楞纸箱 五层加厚',    unit:2.4,  qtyBase:5000 },
+  { name:'恒达五金制品', item:'精密齿轮组 GB-8',      unit:96,   qtyBase:800 },
+  { name:'汇力自动化',   item:'铝合金型材 6063',      unit:38,   qtyBase:1200 },
+  { name:'天成仪器仪表', item:'数字万用表 TM18',      unit:420,  qtyBase:150 },
+  { name:'佳晟塑胶件',   item:'ABS 塑料外壳 J2',      unit:26,   qtyBase:2000 },
+  { name:'锐拓光电科技', item:'LED 显示模组 P2.5',    unit:310,  qtyBase:300 },
+  { name:'沃德冷链设备', item:'冷藏展示柜 SD-2',      unit:9800, qtyBase:12 }
+];
+
+var REASONS = [
+  { key:'stockout', label:'缺货待补',        stage:0, advice:'联系供应商确认补货到仓时间，必要时协商分批发货优先交付' },
+  { key:'schedule', label:'生产排期延误',    stage:0, advice:'索取最新排期承诺，评估是否启用备选供应商' },
+  { key:'pickup',   label:'物流揽收延迟',    stage:1, advice:'催促承运商揽收，并确认最新发运计划' },
+  { key:'transit',  label:'干线运输延误',    stage:2, advice:'跟踪在途轨迹，与物流方确认预计到达时间' },
+  { key:'unload',   label:'待预约卸货',      stage:3, advice:'协调仓库卸货时段，优先安排超期订单' },
+  { key:'accept',   label:'验收排期待安排',  stage:4, advice:'尽快安排验收，释放占用库位' },
+  { key:'qc',       label:'质检异议处理',    stage:4, advice:'组织质检复核，明确处理结论与责任归属' }
+];
+var REASON_MAP = {}; REASONS.forEach(function(r){ REASON_MAP[r.key] = r; });
+
+/* ================================================================
+ * 三、模拟数据生成（配额显式给定；日期以打开页面当日为基准）
+ * ================================================================ */
+/* 在途 50 单规格表：[供应商, 环节, 预期风险, lead, 计划到货偏移, 原因, 参数] */
+var INFLIGHT_SPECS = [
+  /* —— 备货中 10（超期5 / 预警3 / 正常2）—— */
+  [4,0,'overdue',20,-12,'stockout',{}],
+  [5,0,'overdue',25,-6,'schedule',{}],
+  [6,0,'overdue',10,-2,'stockout',{}],
+  [8,0,'overdue',20,-18,'schedule',{}],
+  [9,0,'overdue',15,-4,'stockout',{}],
+  [2,0,'warn',12,2,null,{}],
+  [3,0,'warn',9,1,null,{}],
+  [5,0,'warn',27,15,null,{}],
+  [0,0,'ok',25,19,null,{}],
+  [1,0,'ok',22,16,null,{}],
+  /* —— 待发货 10（超期3 / 预警3 / 正常4）—— */
+  [6,1,'overdue',18,-4,'pickup',{d0:8,dwell:14}],
+  [7,1,'overdue',22,-9,'pickup',{d0:10,dwell:21}],
+  [9,1,'overdue',8,-1,'pickup',{d0:5,dwell:4}],
+  [4,1,'warn',12,2,null,{d0:6,dwell:4}],
+  [3,1,'warn',20,10,null,{d0:4,dwell:6}],
+  [8,1,'warn',18,8,null,{d0:3,dwell:7}],
+  [1,1,'ok',15,6,null,{d0:6,dwell:3}],
+  [2,1,'ok',20,11,null,{d0:5,dwell:4}],
+  [0,1,'ok',25,16,null,{d0:6,dwell:3}],
+  [4,1,'ok',22,13,null,{d0:5,dwell:4}],
+  /* —— 运输中 12（超期4 / 预警1 / 正常7）—— */
+  [5,2,'overdue',15,-3,'transit',{d0:5,d1:2,dwell:11}],
+  [7,2,'overdue',20,-7,'transit',{d0:8,d1:3,dwell:16}],
+  [8,2,'overdue',9,-5,'transit',{d0:6,d1:2,dwell:6}],
+  [9,2,'overdue',12,-8,'transit',{d0:6,d1:3,dwell:11}],
+  [6,2,'warn',25,12,null,{d0:1,d1:1,dwell:11}],
+  [3,2,'ok',14,4,null,{d0:5,d1:3,dwell:2}],
+  [5,2,'ok',18,7,null,{d0:6,d1:2,dwell:3}],
+  [2,2,'ok',22,10,null,{d0:7,d1:2,dwell:3}],
+  [1,2,'ok',12,2,null,{d0:6,d1:2,dwell:2}],
+  [7,2,'ok',25,8,null,{d0:9,d1:3,dwell:5}],
+  [0,2,'ok',16,5,null,{d0:6,d1:3,dwell:2}],
+  [8,2,'ok',28,12,null,{d0:8,d1:2,dwell:6}],
+  /* —— 已到货 6（到货超期3 / 正常3）—— */
+  [9,3,'arrivedLate',12,-5,'unload',{arrivalOff:-2}],
+  [6,3,'arrivedLate',15,-9,'unload',{arrivalOff:-1}],
+  [7,3,'arrivedLate',10,-4,'unload',{arrivalOff:-3}],
+  [2,3,'ok',14,2,null,{arrivalOff:-1}],
+  [5,3,'ok',16,1,null,{arrivalOff:-2}],
+  [0,3,'ok',20,5,null,{arrivalOff:-2}],
+  /* —— 待验收 12（到货超期3 / 预警1 / 正常8）—— */
+  [8,4,'arrivedLate',18,-6,'accept',{arrivalOff:-2}],
+  [9,4,'arrivedLate',16,-12,'qc',{arrivalOff:-3}],
+  [7,4,'arrivedLate',20,-8,'qc',{arrivalOff:-1}],
+  [3,4,'warn',30,4,null,{arrivalOff:-10}],
+  [6,4,'ok',15,-1,null,{arrivalOff:-3}],
+  [1,4,'ok',18,1,null,{arrivalOff:-2}],
+  [2,4,'ok',12,-2,null,{arrivalOff:-4}],
+  [5,4,'ok',20,2,null,{arrivalOff:-3}],
+  [0,4,'ok',16,0,null,{arrivalOff:-2}],
+  [4,4,'ok',19,0,null,{arrivalOff:-3}],
+  [8,4,'ok',17,2,null,{arrivalOff:-2}],
+  [7,4,'ok',13,-2,null,{arrivalOff:-3}]
+];
+
+/* 已完成：每供应商 10 单，按时数 [10,10,10,10,10,9,9,8,7,6] → 11 单曾超期 */
+var DONE_ONTIME = [10,10,10,10,10,9,9,8,7,6];
+var LATE_REASON_POOL = ['stockout','stockout','schedule','schedule','pickup','transit','transit','transit','unload','accept','qc'];
+
+function genOrders(){
+  var orders = [];
+  var seq = 1000;
+
+  function baseOrder(supIdx, orderDate, acceptDate){
+    var S = SUPPLIERS[supIdx];
+    var qty = Math.max(1, Math.round(S.qtyBase * (0.8 + rng() * 0.4)));
+    seq += 1;
+    return {
+      orderId: 'SO-' + TODAY.getFullYear() + '-' + seq,
+      supplier: S.name,
+      item: S.item + ' ×' + qty,
+      amount: Math.round(S.unit * qty),
+      orderDate: orderDate,
+      acceptDate: acceptDate,
+      plannedArrivalDate: null,
+      stageHistory: [],
+      actualArrivalDate: null,
+      completedTs: null,
+      delayReason: null
+    };
+  }
+
+  /* —— 在途订单 —— */
+  INFLIGHT_SPECS.forEach(function(sp){
+    var sup = sp[0], stg = sp[1], risk = sp[2], lead = sp[3], plannedOff = sp[4], reasonKey = sp[5], opts = sp[6];
+    var accept = dayOff(plannedOff - lead);
+    var order = baseOrder(sup, addD(accept, -ri(0, 2)), accept);
+    order.plannedArrivalDate = dayOff(plannedOff);
+    order._risk = risk;
+    if(reasonKey) order.delayReason = reasonKey;
+    var hist = [{ stage:'备货中', ts: accept }];
+    var arrival = null;
+
+    if(stg === 1){
+      hist.push({ stage:'待发货', ts: addD(accept, opts.d0) });
+    } else if(stg === 2){
+      hist.push({ stage:'待发货', ts: addD(accept, opts.d0) });
+      hist.push({ stage:'运输中', ts: addD(accept, opts.d0 + opts.d1) });
+    } else if(stg === 3 || stg === 4){
+      arrival = dayOff(opts.arrivalOff);
+      var span = diffDays(accept, arrival);
+      var d0 = Math.min(ri(3, 7), span - 4);
+      var d1 = ri(1, 3);
+      var d2 = span - d0 - d1;
+      if(d2 < 1){ d1 = 1; d0 = Math.max(1, span - 2); d2 = span - d0 - d1; }
+      hist.push({ stage:'待发货', ts: addD(accept, d0) });
+      hist.push({ stage:'运输中', ts: addD(accept, d0 + d1) });
+      hist.push({ stage:'已到货', ts: arrival });
+      if(stg === 4) hist.push({ stage:'待验收', ts: addD(arrival, 1) });
+      order.actualArrivalDate = arrival;
+    }
+    order.stageHistory = hist;
+    orders.push(order);
+  });
+
+  /* —— 已完成订单（每供应商 10 单）—— */
+  var lateIdx = 0;
+  for(var s = 0; s < SUPPLIERS.length; s++){
+    for(var k = 0; k < 10; k++){
+      var late = k >= DONE_ONTIME[s];
+      var reasonKey = null, lateDays = 0;
+      if(late){ reasonKey = LATE_REASON_POOL[lateIdx++]; lateDays = ri(2, 10); }
+
+      /* 基础分段时长（迟到单会把迟到天数拉进对应环节） */
+      var d0 = ri(3, 7), d1 = ri(1, 3), d2 = ri(4, 8), d3 = ri(1, 2), d4 = ri(2, 5);
+      if(reasonKey){
+        var si = REASON_MAP[reasonKey].stage;
+        if(si === 0) d0 += lateDays;
+        else if(si === 1) d1 += lateDays;
+        else if(si === 2) d2 += lateDays;
+        else if(si === 3) d3 += lateDays;
+        else d4 += lateDays;
+      }
+      var arrivalSpan = d0 + d1 + d2;
+      var totalSpan = arrivalSpan + d3 + d4;
+      var acceptOff = -(185 - Math.round(k * 18.9)) + ri(-3, 3);
+      acceptOff = Math.min(acceptOff, -(totalSpan + 3)); /* 保证完成时间在今天之前 */
+      var accept2 = dayOff(acceptOff);
+      var order = baseOrder(s, addD(accept2, -ri(0, 2)), accept2);
+      order._risk = late ? 'doneLate' : 'doneOk';
+      if(reasonKey) order.delayReason = reasonKey;
+
+      var arrival = addD(accept2, arrivalSpan);
+      var planned = late ? addD(arrival, -lateDays) : addD(arrival, ri(0, 3));
+      order.plannedArrivalDate = planned;
+      order.actualArrivalDate = arrival;
+      order.stageHistory = [
+        { stage:'备货中', ts: accept2 },
+        { stage:'待发货', ts: addD(accept2, d0) },
+        { stage:'运输中', ts: addD(accept2, d0 + d1) },
+        { stage:'已到货', ts: arrival },
+        { stage:'待验收', ts: addD(arrival, d3) },
+        { stage:'已完成', ts: addD(arrival, d3 + d4) }
+      ];
+      order.completedTs = addD(arrival, d3 + d4);
+      orders.push(order);
+    }
+  }
+  return orders;
+}
+
+/* ================================================================
+ * 四、派生层（纯函数）
+ * ================================================================ */
+function computeStageAvg(orders){
+  var sums = [];
+  for(var i = 0; i < 6; i++) sums.push({ s:0, n:0 });
+  orders.forEach(function(o){
+    var h = o.stageHistory;
+    for(var i = 0; i < h.length - 1; i++){
+      var d = diffDays(h[i].ts, h[i+1].ts);
+      if(d >= 0){ var k2 = STAGE_IDX[h[i].stage]; sums[k2].s += d; sums[k2].n++; }
+    }
+  });
+  return sums.map(function(x){ return x.n ? x.s / x.n : null; });
+}
+
+/* 风险分类（按自然日）：优先级 已超期 > 到货超期 > 预警 > 正常；终态按到货日判定 */
+function classifyOrder(o, stageAvg){
+  var last = o.stageHistory[o.stageHistory.length - 1];
+  var sIdx = STAGE_IDX[last.stage];
+  var dwell = diffDays(last.ts, TODAY);
+  var pastDue = diffDays(o.plannedArrivalDate, TODAY); /* >0 = 计划日已过 */
+  var out = { stageIdx: sIdx, dwell: dwell, overdueDays: null, remaining: null, risk: null };
+  if(sIdx === 5){
+    var late = diffDays(o.plannedArrivalDate, o.actualArrivalDate);
+    out.risk = late > 0 ? 'doneLate' : 'doneOk';
+    out.overdueDays = late > 0 ? late : null;
+    return out;
+  }
+  if(sIdx <= 2 && pastDue > 0){
+    out.risk = 'overdue'; out.overdueDays = pastDue; out.remaining = 0;
+    return out;
+  }
+  if(sIdx >= 3 && o.actualArrivalDate){
+    var lateArr = diffDays(o.plannedArrivalDate, o.actualArrivalDate);
+    if(lateArr > 0){ out.risk = 'arrivedLate'; out.overdueDays = lateArr; out.remaining = 0; return out; }
+  }
+  out.remaining = -pastDue;
+  var avg = stageAvg[sIdx];
+  var thr = avg == null ? Infinity : Math.max(avg * 1.5, avg + 2);
+  var nearDue = sIdx <= 1 && out.remaining <= 2;
+  if(nearDue || dwell > thr){ out.risk = 'warn'; return out; }
+  out.risk = 'ok';
+  return out;
+}
+
+/* T 时刻仍处「误期未完成」的订单数（趋势 / 增减 / 迷你线的统一口径） */
+function activeOverdueAt(orders, T){
+  var t = T.getTime(), n = 0;
+  for(var i = 0; i < orders.length; i++){
+    var o = orders[i];
+    if(o.acceptDate.getTime() > t) continue;                       /* 尚未接单 */
+    if(o.plannedArrivalDate.getTime() >= t) continue;              /* 未到计划日 */
+    if(o.completedTs && o.completedTs.getTime() <= t) continue;    /* 已完成 */
+    if(o.actualArrivalDate && o.actualArrivalDate.getTime() < t &&
+       diffDays(o.plannedArrivalDate, o.actualArrivalDate) <= 0) continue; /* 已按时到货待验收 */
+    n++;
+  }
+  return n;
+}
+/* T 时刻在途（已接单未完成）订单数 */
+function inFlightAt(orders, T){
+  var t = T.getTime(), n = 0;
+  for(var i = 0; i < orders.length; i++){
+    var o = orders[i];
+    if(o.acceptDate.getTime() > t) continue;
+    if(o.completedTs && o.completedTs.getTime() <= t) continue;
+    n++;
+  }
+  return n;
+}
+
+/* 生成 + 分类 + 校验（开发护栏：配额或时间线错误立即暴露） */
+var ORDERS = genOrders();
+var STAGE_AVG = computeStageAvg(ORDERS);
+ORDERS.forEach(function(o){ o._cls = classifyOrder(o, STAGE_AVG); });
+
+function validateOrders(orders){
+  var problems = [];
+  orders.forEach(function(o){
+    var h = o.stageHistory, c = o._cls;
+    if(h[0].stage !== '备货中') problems.push(o.orderId + ' 首环节非备货中');
+    for(var i = 1; i < h.length; i++)
+      if(diffDays(h[i-1].ts, h[i].ts) < 0) problems.push(o.orderId + ' 时间戳非单调');
+    if(diffDays(o.orderDate, o.acceptDate) < 0) problems.push(o.orderId + ' 接单早于下单');
+    if(diffDays(o.acceptDate, o.plannedArrivalDate) < 3) problems.push(o.orderId + ' 计划到货过早');
+    var sIdx = STAGE_IDX[h[h.length - 1].stage];
+    if(sIdx >= 3 && !o.actualArrivalDate) problems.push(o.orderId + ' 到货环节缺实际到货时间');
+    if(sIdx < 3 && o.actualArrivalDate) problems.push(o.orderId + ' 未到货却有实际到货时间');
+    if(sIdx === 5 && !o.completedTs) problems.push(o.orderId + ' 已完成缺完成时间');
+    if(c.risk !== o._risk) problems.push(o.orderId + ' 风险 ' + c.risk + ' ≠ 预期 ' + o._risk);
+    var isLate = c.risk === 'overdue' || c.risk === 'arrivedLate' || c.risk === 'doneLate';
+    if(isLate && !o.delayReason) problems.push(o.orderId + ' 迟到单缺原因');
+    if(!isLate && o.delayReason) problems.push(o.orderId + ' 非迟到单带原因');
+  });
+  if(problems.length){
+    throw new Error('数据校验失败（共 ' + problems.length + ' 项）：' + problems.slice(0, 5).join('；'));
+  }
+}
+validateOrders(ORDERS);
+
+/* ================================================================
+ * 五、状态与筛选
+ * ================================================================ */
+var state = {
+  preset:'all', dateField:'order', dateStart:'', dateEnd:'',
+  suppliers:[], stages:[], risks:[], reasons:[], search:'',
+  overdueMin:'', overdueMax:'', remainMin:'', remainMax:'', dwellMin:'', amountMin:'', amountMax:'',
+  sortKey:'due', sortDir:'desc', theme:'auto',
+  views:{ pipeline:'chart', bands:'chart', reasons:'chart', suppliers:'chart', trend:'chart' }
+};
+
+function getDateByField(o, field){
+  switch(field){
+    case 'accept': return o.acceptDate;
+    case 'planned': return o.plannedArrivalDate;
+    case 'actual': return o.actualArrivalDate;
+    case 'completed': return o.completedTs;
+    default: return o.orderDate;
+  }
+}
+function parseDateInput(v){
+  if(!v) return null;
+  var p = String(v).split('-');
+  if(p.length !== 3) return null;
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function numOrNull(v){
+  if(v === '' || v == null) return null;
+  var n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function matchMulti(selected, value){
+  return !selected.length || selected.indexOf(value) >= 0;
+}
+function applyFilters(orders){
+  var q = state.search.trim().toLowerCase();
+  var start = parseDateInput(state.dateStart);
+  var end = parseDateInput(state.dateEnd);
+  var overdueMin = numOrNull(state.overdueMin), overdueMax = numOrNull(state.overdueMax);
+  var remainMin = numOrNull(state.remainMin), remainMax = numOrNull(state.remainMax);
+  var dwellMin = numOrNull(state.dwellMin);
+  var amountMin = numOrNull(state.amountMin), amountMax = numOrNull(state.amountMax);
+  return orders.filter(function(o){
+    var c = o._cls;
+    var d = getDateByField(o, state.dateField);
+    if(state.preset !== 'all' && (!d || diffDays(d, TODAY) > Number(state.preset))) return false;
+    if(start && (!d || d.getTime() < start.getTime())) return false;
+    if(end && (!d || d.getTime() > end.getTime())) return false;
+    if(!matchMulti(state.suppliers, o.supplier)) return false;
+    var stage = o.stageHistory[o.stageHistory.length - 1].stage;
+    if(!matchMulti(state.stages, stage)) return false;
+    if(state.risks.length){
+      var riskOk = state.risks.some(function(r){
+        return r === 'inflight' ? c.stageIdx < 5 : c.risk === r;
+      });
+      if(!riskOk) return false;
+    }
+    if(state.reasons.length && (!o.delayReason || state.reasons.indexOf(o.delayReason) < 0)) return false;
+    if(overdueMin != null || overdueMax != null){
+      if(c.overdueDays == null) return false;
+      if(overdueMin != null && c.overdueDays < overdueMin) return false;
+      if(overdueMax != null && c.overdueDays > overdueMax) return false;
+    }
+    if(remainMin != null || remainMax != null){
+      if(c.remaining == null) return false;
+      if(remainMin != null && c.remaining < remainMin) return false;
+      if(remainMax != null && c.remaining > remainMax) return false;
+    }
+    if(dwellMin != null && (c.stageIdx === 5 || c.dwell < dwellMin)) return false;
+    if(amountMin != null && o.amount < amountMin) return false;
+    if(amountMax != null && o.amount > amountMax) return false;
+    if(q && o.orderId.toLowerCase().indexOf(q) < 0 &&
+       o.supplier.toLowerCase().indexOf(q) < 0 &&
+       o.item.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+/* ================================================================
+ * 六、DOM 工具与提示浮层（仅浏览器环境使用）
+ * ================================================================ */
+function $(sel){ return document.querySelector(sel); }
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function elNS(tag, attrs){
+  var e = document.createElementNS(SVGNS, tag);
+  if(attrs) for(var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+var PAL = null;
+function refreshPal(){
+  PAL = {
+    surface:cssVar('--surface'), ink:cssVar('--ink'), ink2:cssVar('--ink2'),
+    grid:cssVar('--grid'), axis:cssVar('--axis'), series:cssVar('--series'),
+    good:cssVar('--good'), warn:cssVar('--warn'), serious:cssVar('--serious'), crit:cssVar('--crit'),
+    b1:cssVar('--band-1'), b2:cssVar('--band-2'), b3:cssVar('--band-3'), b4:cssVar('--band-4')
+  };
+}
+function hexA(hex, a){
+  var h = hex.replace('#', '');
+  return 'rgba(' + parseInt(h.slice(0,2),16) + ',' + parseInt(h.slice(2,4),16) + ',' + parseInt(h.slice(4,6),16) + ',' + a + ')';
+}
+
+/* —— 状态图标（12px 内联 SVG，徽章 = 图标 + 文字，不靠颜色单独表达）—— */
+function icon(name){
+  var svg = elNS('svg', { viewBox:'0 0 12 12', 'aria-hidden':'true' });
+  function p(d, attrs){ var e = elNS('path', attrs || {}); e.setAttribute('d', d); svg.appendChild(e); return e; }
+  if(name === 'alert'){
+    svg.appendChild(elNS('circle', { cx:6, cy:6, r:5.4, fill:'currentColor' }));
+    svg.appendChild(elNS('rect', { x:5.1, y:2.5, width:1.8, height:4.4, rx:0.9, fill:'#fff' }));
+    svg.appendChild(elNS('circle', { cx:6, cy:9.3, r:1, fill:'#fff' }));
+  } else if(name === 'warn'){
+    p('M6 1.2 11 10.4H1Z', { fill:'currentColor' });
+    svg.appendChild(elNS('rect', { x:5.1, y:4.4, width:1.8, height:3.2, rx:0.9, fill:'#fff' }));
+    svg.appendChild(elNS('circle', { cx:6, cy:9.2, r:0.9, fill:'#fff' }));
+  } else if(name === 'clock'){
+    svg.appendChild(elNS('circle', { cx:6, cy:6, r:5, fill:'none', stroke:'currentColor', 'stroke-width':1.4 }));
+    p('M6 3.2V6L8 7.2', { stroke:'currentColor', 'stroke-width':1.4, fill:'none', 'stroke-linecap':'round' });
+  } else if(name === 'check'){
+    svg.appendChild(elNS('circle', { cx:6, cy:6, r:5.4, fill:'currentColor' }));
+    p('M3.4 6.2 5.1 8 8.7 4.1', { stroke:'#fff', 'stroke-width':1.5, fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round' });
+  } else if(name === 'hist'){
+    p('M10.2 6A4.2 4.2 0 1 1 6 1.8', { stroke:'currentColor', 'stroke-width':1.4, fill:'none', 'stroke-linecap':'round' });
+    p('M10.2 3.4v2.8H7.4', { stroke:'currentColor', 'stroke-width':1.4, fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round' });
+  } else {
+    svg.appendChild(elNS('circle', { cx:6, cy:6, r:3, fill:'currentColor' }));
+  }
+  return svg;
+}
+var RISK_ICON = { overdue:'alert', arrivedLate:'clock', warn:'warn', ok:'dot', doneOk:'check', doneLate:'hist' };
+function riskChip(risk){
+  var c = el('span', 'chip ' + RISK_CHIP[risk]);
+  c.appendChild(icon(RISK_ICON[risk]));
+  c.appendChild(el('span', null, RISK_LABEL[risk]));
+  return c;
+}
+
+/* —— 提示浮层 —— */
+var tt = null;
+function showTip(x, y, title, rows){
+  tt.replaceChildren();
+  if(title) tt.appendChild(el('div', 'tt-title', title));
+  (rows || []).forEach(function(r){
+    var row = el('div', 'tt-row');
+    if(r.key){ var k = el('span', 'tt-key'); k.style.background = r.key; row.appendChild(k); }
+    row.appendChild(el('span', 'tt-val', String(r.value)));
+    if(r.label) row.appendChild(el('span', 'tt-lab', r.label));
+    tt.appendChild(row);
+  });
+  tt.hidden = false;
+  var w = tt.offsetWidth, h = tt.offsetHeight;
+  var left = x + 14;
+  if(left + w > window.innerWidth - 8) left = x - w - 14;
+  if(left < 8) left = 8;
+  var top = y - h - 12;
+  if(top < 8) top = y + 18;
+  tt.style.left = left + 'px';
+  tt.style.top = top + 'px';
+}
+function hideTip(){ if(tt) tt.hidden = true; }
+function bindTip(elm, getData){
+  elm.addEventListener('pointerenter', function(e){ var d = getData(); showTip(e.clientX, e.clientY, d.title, d.rows); });
+  elm.addEventListener('pointermove', function(e){ var d = getData(); showTip(e.clientX, e.clientY, d.title, d.rows); });
+  elm.addEventListener('pointerleave', hideTip);
+  elm.addEventListener('focus', function(){
+    var r = elm.getBoundingClientRect(), d = getData();
+    showTip(r.left + r.width / 2, r.top, d.title, d.rows);
+  });
+  elm.addEventListener('blur', hideTip);
+}
+
+/* —— 卡片双视图容器 —— */
+function makeViews(bodyHost){
+  var chart = el('div', 'cv cv-chart');
+  var table = el('div', 'cv cv-table');
+  table.hidden = true;
+  bodyHost.replaceChildren(chart, table);
+  return { chart: chart, table: table };
+}
+function tvTable(host, headers, rows){
+  var t = el('table', 'tv');
+  var thead = el('thead'), trh = el('tr');
+  headers.forEach(function(h){ trh.appendChild(el('th', null, h)); });
+  thead.appendChild(trh); t.appendChild(thead);
+  var tbody = el('tbody');
+  rows.forEach(function(r){
+    var tr = el('tr');
+    r.forEach(function(cell, i){ tr.appendChild(el('td', i ? 'num' : null, String(cell))); });
+    tbody.appendChild(tr);
+  });
+  if(!rows.length) tbody.appendChild(el('tr')).appendChild(el('td', null, '暂无数据')).setAttribute('colspan', '2');
+  t.appendChild(tbody);
+  host.replaceChildren(t);
+}
+
+/* ================================================================
+ * 七、KPI 行
+ * ================================================================ */
+function sparkSVG(vals){
+  var w = 110, h = 26, p = 3;
+  var svg = elNS('svg', { viewBox:'0 0 ' + w + ' ' + h, class:'spark', 'aria-hidden':'true' });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  var span = (max - min) || 1;
+  var pts = vals.map(function(v, i){
+    return [p + i * (w - 2 * p) / (vals.length - 1), h - p - ((v - min) / span) * (h - 2 * p)];
+  });
+  var dstr = pts.map(function(pt, i){ return (i ? 'L' : 'M') + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1); }).join(' ');
+  svg.appendChild(elNS('path', { d:dstr, fill:'none', stroke:PAL.ink2, 'stroke-width':1.5, 'stroke-linejoin':'round', 'stroke-linecap':'round' }));
+  var lp = pts[pts.length - 1];
+  svg.appendChild(elNS('circle', { cx:lp[0].toFixed(1), cy:lp[1].toFixed(1), r:3, fill:PAL.series, stroke:PAL.surface, 'stroke-width':2 }));
+  return svg;
+}
+function deltaEl(d, upBad, neutral){
+  var s, cls = 't-delta';
+  if(neutral || d === 0){ cls += ' delta-neutral'; s = d === 0 ? '较7天前 持平' : '较7天前 ' + (d > 0 ? '+' + d : '−' + (-d)); }
+  else if(d > 0){ cls += upBad ? ' delta-bad' : ' delta-good'; s = '较7天前 +' + d; }
+  else { cls += upBad ? ' delta-good' : ' delta-bad'; s = '较7天前 −' + (-d); }
+  return el('span', cls, s);
+}
+function renderKpis(slice){
+  var host = $('#kpiRow');
+  host.replaceChildren();
+
+  var inFl = slice.filter(function(o){ return o._cls.stageIdx < 5; });
+  var overdueA = slice.filter(function(o){ return o._cls.risk === 'overdue' || o._cls.risk === 'arrivedLate'; });
+  var warns = slice.filter(function(o){ return o._cls.risk === 'warn'; });
+  var done = slice.filter(function(o){ return o._cls.stageIdx === 5; });
+  var doneOk = done.filter(function(o){ return o._cls.risk === 'doneOk'; });
+  var lateDone = done.filter(function(o){ return o._cls.risk === 'doneLate'; });
+
+  /* —— 主卡：超期订单 —— */
+  var hero = el('div', 'tile hero');
+  hero.appendChild(el('span', 't-label', '超期订单'));
+  var main = el('div', 't-main');
+  main.appendChild(el('span', 't-value', String(overdueA.length)));
+  var chip = el('span', 'chip ' + (overdueA.length ? 'crit' : 'good'));
+  chip.appendChild(icon(overdueA.length ? 'alert' : 'check'));
+  chip.appendChild(el('span', null, '超期率 ' + (inFl.length ? Math.round(overdueA.length / inFl.length * 1000) / 10 + '%' : '—')));
+  main.appendChild(chip);
+  hero.appendChild(main);
+  var od = overdueA.map(function(o){ return o._cls.overdueDays; });
+  var avgOd = od.length ? od.reduce(function(a, b){ return a + b; }, 0) / od.length : 0;
+  var maxOd = od.length ? Math.max.apply(null, od) : 0;
+  hero.appendChild(el('span', 't-sub', od.length ? '平均超期 ' + fmt1(avgOd) + ' 天 · 最长 ' + maxOd + ' 天' : '当前无进行中超期订单'));
+  hero.appendChild(deltaEl(overdueA.length - activeOverdueAt(slice, dayOff(-7)), true, false));
+  var sparkVals = [];
+  for(var i = 11; i >= 0; i--) sparkVals.push(activeOverdueAt(slice, dayOff(-7 * i)));
+  hero.appendChild(sparkSVG(sparkVals));
+  host.appendChild(hero);
+
+  /* —— 风险预警 —— */
+  var t2 = el('div', 'tile');
+  t2.appendChild(el('span', 't-label', '风险预警订单'));
+  var m2 = el('div', 't-main');
+  m2.appendChild(el('span', 't-value', String(warns.length)));
+  if(warns.length){
+    var c2 = el('span', 'chip warn'); c2.appendChild(icon('warn'));
+    c2.appendChild(el('span', null, '需关注'));
+    m2.appendChild(c2);
+  }
+  t2.appendChild(m2);
+  var nearN = warns.filter(function(o){ return o._cls.remaining != null && o._cls.remaining <= 2; }).length;
+  t2.appendChild(el('span', 't-sub', '距计划到货≤2天：' + nearN + ' 单'));
+  host.appendChild(t2);
+
+  /* —— 履约中 —— */
+  var t3 = el('div', 'tile');
+  t3.appendChild(el('span', 't-label', '履约中订单'));
+  t3.appendChild(el('span', 't-value', String(inFl.length)));
+  t3.appendChild(deltaEl(inFl.length - inFlightAt(slice, dayOff(-7)), false, true));
+  var spark3 = [];
+  for(var j = 11; j >= 0; j--) spark3.push(inFlightAt(slice, dayOff(-7 * j)));
+  t3.appendChild(sparkSVG(spark3));
+  host.appendChild(t3);
+
+  /* —— 已完成 —— */
+  var t4 = el('div', 'tile');
+  t4.appendChild(el('span', 't-label', '已完成订单'));
+  var m4 = el('div', 't-main');
+  m4.appendChild(el('span', 't-value', String(done.length)));
+  var rate = done.length ? doneOk.length / done.length : null;
+  if(rate != null){
+    var band = rate >= 0.95 ? 'good' : rate >= 0.9 ? 'warn' : 'crit';
+    var c4 = el('span', 'chip ' + band);
+    c4.appendChild(icon(band === 'good' ? 'check' : band === 'warn' ? 'warn' : 'alert'));
+    c4.appendChild(el('span', null, '按时率 ' + Math.round(rate * 1000) / 10 + '%'));
+    m4.appendChild(c4);
+  }
+  t4.appendChild(m4);
+  t4.appendChild(el('span', 't-sub', '按时 ' + doneOk.length + ' 单 · 曾超期 ' + lateDone.length + ' 单'));
+  host.appendChild(t4);
+
+  /* —— 平均履约周期 —— */
+  var cyc = done.map(function(o){ return diffDays(o.acceptDate, o.actualArrivalDate); });
+  var cycOk = doneOk.map(function(o){ return diffDays(o.acceptDate, o.actualArrivalDate); });
+  var cycLate = lateDone.map(function(o){ return diffDays(o.acceptDate, o.actualArrivalDate); });
+  var t5 = el('div', 'tile');
+  t5.appendChild(el('span', 't-label', '平均履约周期（接单→到货）'));
+  var m5 = el('div', 't-main');
+  m5.appendChild(el('span', 't-value', cyc.length ? String(fmt1(cyc.reduce(function(a,b){return a+b;},0) / cyc.length)) : '—'));
+  m5.appendChild(el('span', 't-unit', '天'));
+  t5.appendChild(m5);
+  t5.appendChild(el('span', 't-sub',
+    '按时完成均值 ' + (cycOk.length ? fmt1(cycOk.reduce(function(a,b){return a+b;},0)/cycOk.length) + ' 天' : '—') +
+    ' · 曾超期均值 ' + (cycLate.length ? fmt1(cycLate.reduce(function(a,b){return a+b;},0)/cycLate.length) + ' 天' : '—')));
+  host.appendChild(t5);
+
+  /* —— 当前最大卡点 —— */
+  var stageLate = [0,0,0,0,0], stageWarn = [0,0,0,0,0];
+  inFl.forEach(function(o){
+    var c = o._cls;
+    if(c.risk === 'overdue' || c.risk === 'arrivedLate') stageLate[c.stageIdx]++;
+    else if(c.risk === 'warn') stageWarn[c.stageIdx]++;
+  });
+  var worst = -1;
+  for(var s2 = 0; s2 < 5; s2++){
+    if(worst < 0 || stageLate[s2] > stageLate[worst] ||
+       (stageLate[s2] === stageLate[worst] && stageWarn[s2] > stageWarn[worst])) worst = s2;
+  }
+  var hasIssue = worst >= 0 && (stageLate[worst] > 0 || stageWarn[worst] > 0);
+  var t6 = el('div', 'tile');
+  t6.appendChild(el('span', 't-label', '当前最大卡点'));
+  var v6 = el('span', 't-value', hasIssue ? STAGES[worst] : '无');
+  v6.style.fontSize = '24px';
+  t6.appendChild(v6);
+  t6.appendChild(el('span', 't-sub', hasIssue
+    ? '误期 ' + stageLate[worst] + ' 单 · 预警 ' + stageWarn[worst] + ' 单'
+    : '当前切片无卡点环节'));
+  host.appendChild(t6);
+}
+
+/* ================================================================
+ * 八、履约链路（水平条，蓝=各环节订单，红=其中超期）
+ * ================================================================ */
+function renderPipeline(slice){
+  var body = $('#pipelineBody');
+  var views = makeViews(body);
+  if(!slice.length){
+    views.chart.appendChild(el('div', 'empty', '当前筛选无订单'));
+    tvTable(views.table, ['环节', '订单数'], []);
+    return;
+  }
+  var stageCount = [0,0,0,0,0,0], lateCount = [0,0,0,0,0,0];
+  slice.forEach(function(o){
+    var c = o._cls;
+    stageCount[c.stageIdx]++;
+    if(c.stageIdx < 5 && (c.risk === 'overdue' || c.risk === 'arrivedLate')) lateCount[c.stageIdx]++;
+  });
+  var doneSlice = slice.filter(function(o){ return o._cls.stageIdx === 5; });
+  var cycleAvg = doneSlice.length
+    ? doneSlice.reduce(function(a, o){ return a + diffDays(o.acceptDate, o.completedTs); }, 0) / doneSlice.length
+    : null;
+  var max = Math.max.apply(null, stageCount.concat([1]));
+
+  var tRows = [];
+  for(var i = 0; i < 6; i++){
+    var row = el('div', 'bar-row clickable');
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    var active = state.stages.indexOf(STAGES[i]) >= 0;
+    if(active) row.classList.add('active');
+    row.setAttribute('aria-pressed', active ? 'true' : 'false');
+    row.setAttribute('aria-label', STAGES[i] + '：' + stageCount[i] + ' 单，其中超期 ' + lateCount[i] + ' 单，回车切换该环节筛选');
+
+    var lab = el('div', 'bar-label');
+    lab.appendChild(el('div', 'bl-name', STAGES[i]));
+    lab.appendChild(el('div', 'bl-sub', i < 5
+      ? (STAGE_AVG[i] != null ? '均值 ' + fmt1(STAGE_AVG[i]) + ' 天' : '均值 —')
+      : (cycleAvg != null ? '周期均值 ' + fmt1(cycleAvg) + ' 天' : '周期均值 —')));
+
+    var track = el('div', 'bar-track');
+    var n = stageCount[i], late = lateCount[i];
+    if(n > 0){
+      var wBlue = (n - late) / max * 100, wLate = late / max * 100;
+      if(n - late > 0){
+        var segB = el('div', 'seg main' + (late > 0 ? ' inner' : ''));
+        segB.style.width = wBlue + '%';
+        segB.style.background = 'var(--series)';
+        track.appendChild(segB);
+      }
+      if(late > 0){
+        var segR = el('div', 'seg late');
+        segR.style.left = (n - late > 0 ? 'calc(' + wBlue + '% + 2px)' : '0');
+        segR.style.width = (n - late > 0 ? 'calc(' + wLate + '% - 2px)' : wLate + '%');
+        segR.style.background = 'var(--crit)';
+        if(wLate >= 9){
+          var inl = el('span', 'in-label', String(late));
+          inl.style.color = '#fff';
+          segR.appendChild(inl);
+        }
+        track.appendChild(segR);
+      }
+    }
+    var val = el('div', 'bar-val', String(n));
+
+    row.append(lab, track, val);
+    row.addEventListener('click', function(){ setStageFilter(this.__stage); });
+    row.__stage = STAGES[i];
+    row.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setStageFilter(this.__stage); }
+    });
+    bindTip(row, function(){
+      return { title: this.__stage, rows: [
+        { key: cssVar('--series'), value: stageCount[STAGE_IDX[this.__stage]] - lateCount[STAGE_IDX[this.__stage]], label: '未误期订单' },
+        { key: cssVar('--crit'), value: lateCount[STAGE_IDX[this.__stage]], label: '其中超期' },
+        { value: STAGE_AVG[STAGE_IDX[this.__stage]] != null ? fmt1(STAGE_AVG[STAGE_IDX[this.__stage]]) + ' 天' : '—', label: '环节均值' }
+      ]};
+    }.bind(row));
+    views.chart.appendChild(row);
+    tRows.push([STAGES[i], n, late, i < 5 ? (STAGE_AVG[i] != null ? fmt1(STAGE_AVG[i]) + ' 天' : '—') : (cycleAvg != null ? fmt1(cycleAvg) + ' 天' : '—')]);
+  }
+  tvTable(views.table, ['环节', '订单数', '其中超期', '均值'], tRows);
+}
+
+/* ================================================================
+ * 九、卡点分析三卡
+ * ================================================================ */
+var BANDS = [
+  { label:'1–3 天', min:1, max:3 },
+  { label:'4–7 天', min:4, max:7 },
+  { label:'8–15 天', min:8, max:15 },
+  { label:'>15 天', min:16, max:1e9 }
+];
+function renderBands(slice){
+  var body = $('#bandsBody');
+  var views = makeViews(body);
+  var overdueA = slice.filter(function(o){ return o._cls.risk === 'overdue' || o._cls.risk === 'arrivedLate'; });
+  if(!overdueA.length){
+    views.chart.appendChild(el('div', 'empty', '当前切片无进行中超期订单'));
+    tvTable(views.table, ['超期天数', '订单数'], []);
+    return;
+  }
+  var counts = BANDS.map(function(b){
+    return overdueA.filter(function(o){ var d = o._cls.overdueDays; return d >= b.min && d <= b.max; }).length;
+  });
+  var max = Math.max.apply(null, counts.concat([1]));
+  var bandVars = ['--band-1', '--band-2', '--band-3', '--band-4'];
+  var tRows = [];
+  BANDS.forEach(function(b, i){
+    var row = el('div', 'bar-row');
+    row.style.gridTemplateColumns = '72px 1fr max-content';
+    var lab = el('div', 'bar-label');
+    lab.appendChild(el('div', 'bl-name', b.label));
+    var track = el('div', 'bar-track');
+    if(counts[i] > 0){
+      var seg = el('div', 'seg main');
+      seg.style.width = counts[i] / max * 100 + '%';
+      seg.style.background = 'var(' + bandVars[i] + ')';
+      track.appendChild(seg);
+    }
+    row.append(lab, track, el('div', 'bar-val', String(counts[i])));
+    bindTip(row, function(){ return { title: '超期 ' + b.label, rows: [{ value: counts[i], label: '单' }] }; });
+    views.chart.appendChild(row);
+    tRows.push([b.label, counts[i]]);
+  });
+  tvTable(views.table, ['超期天数', '订单数'], tRows);
+}
+function renderReasons(slice){
+  var body = $('#reasonsBody');
+  var views = makeViews(body);
+  var lateOrders = slice.filter(function(o){
+    return o._cls.risk === 'overdue' || o._cls.risk === 'arrivedLate' || o._cls.risk === 'doneLate';
+  });
+  if(!lateOrders.length){
+    views.chart.appendChild(el('div', 'empty', '当前切片无误期订单'));
+    tvTable(views.table, ['延迟原因', '订单数'], []);
+    return;
+  }
+  var counts = {};
+  lateOrders.forEach(function(o){
+    if(o.delayReason) counts[o.delayReason] = (counts[o.delayReason] || 0) + 1;
+  });
+  var keys = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; });
+  var max = Math.max.apply(null, keys.map(function(k){ return counts[k]; }).concat([1]));
+  var tRows = [];
+  keys.forEach(function(k){
+    var row = el('div', 'bar-row');
+    row.style.gridTemplateColumns = '108px 1fr max-content';
+    var lab = el('div', 'bar-label');
+    lab.appendChild(el('div', 'bl-name', REASON_MAP[k].label));
+    var track = el('div', 'bar-track');
+    if(counts[k] > 0){
+      var seg = el('div', 'seg main');
+      seg.style.width = counts[k] / max * 100 + '%';
+      seg.style.background = 'var(--series)';
+      track.appendChild(seg);
+    }
+    row.append(lab, track, el('div', 'bar-val', String(counts[k])));
+    bindTip(row, function(){ return { title: REASON_MAP[k].label, rows: [{ value: counts[k], label: '单' }] }; });
+    views.chart.appendChild(row);
+    tRows.push([REASON_MAP[k].label, counts[k]]);
+  });
+  tvTable(views.table, ['延迟原因', '订单数'], tRows);
+}
+function renderSuppliers(slice){
+  var body = $('#suppliersBody');
+  var views = makeViews(body);
+  if(!slice.length){
+    views.chart.appendChild(el('div', 'empty', '当前筛选无订单'));
+    tvTable(views.table, ['供应商', '按时率'], []);
+    return;
+  }
+  var groups = {};
+  slice.forEach(function(o){
+    var g = groups[o.supplier] || (groups[o.supplier] = { done:0, ok:0, ov:0 });
+    var c = o._cls;
+    if(c.stageIdx === 5){ g.done++; if(c.risk === 'doneOk') g.ok++; }
+    else if(c.risk === 'overdue' || c.risk === 'arrivedLate') g.ov++;
+  });
+  var names = Object.keys(groups).map(function(nm){
+    var g = groups[nm];
+    return { name: nm, done: g.done, ok: g.ok, ov: g.ov, rate: g.done ? g.ok / g.done : null };
+  }).sort(function(a, b){
+    if(a.rate == null && b.rate == null) return b.ov - a.ov;
+    if(a.rate == null) return 1;
+    if(b.rate == null) return -1;
+    if(a.rate !== b.rate) return a.rate - b.rate;
+    return b.ov - a.ov;
+  });
+  var tRows = [];
+  names.forEach(function(g){
+    var row = el('div', 'meter-row');
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    var active = state.suppliers.indexOf(g.name) >= 0;
+    if(active) row.classList.add('active');
+    row.setAttribute('aria-pressed', active ? 'true' : 'false');
+    row.setAttribute('aria-label', g.name + '：按时率 ' + (g.rate != null ? Math.round(g.rate * 1000) / 10 + '%' : '样本不足') + '，回车切换该供应商筛选');
+
+    row.appendChild(el('div', 'meter-name', g.name));
+    var track = el('div', 'meter-track');
+    var fillHex = null;
+    if(g.rate != null) fillHex = g.rate >= 0.95 ? PAL.good : g.rate >= 0.9 ? PAL.warn : PAL.crit;
+    track.style.background = fillHex ? hexA(fillHex, 0.16) : 'var(--grid)';
+    if(g.rate != null && g.rate > 0){
+      var fill = el('div', 'meter-fill');
+      fill.style.width = Math.max(2, g.rate * 100) + '%';
+      fill.style.background = fillHex;
+      track.appendChild(fill);
+    }
+    row.appendChild(track);
+    var meta = el('div', 'meter-meta');
+    if(g.rate != null){
+      var b = el('b', null, (Math.round(g.rate * 1000) / 10) + '%');
+      meta.appendChild(b);
+      meta.appendChild(document.createTextNode(' n=' + g.done + (g.ov ? ' · 误期' + g.ov : '')));
+    } else {
+      meta.appendChild(document.createTextNode('样本不足 n=' + g.done));
+    }
+    row.appendChild(meta);
+
+    row.addEventListener('click', function(){ setSupplierFilter(g.name); });
+    row.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setSupplierFilter(g.name); }
+    });
+    bindTip(row, function(){
+      return { title: g.name, rows: [
+        { value: g.rate != null ? (Math.round(g.rate * 1000) / 10) + '%' : '—', label: '按时交付率（n=' + g.done + '）' },
+        { value: g.ov, label: '在途误期单' }
+      ]};
+    });
+    views.chart.appendChild(row);
+    tRows.push([g.name, g.rate != null ? (Math.round(g.rate * 1000) / 10) + '%' : '—', g.done, g.ov]);
+  });
+  tvTable(views.table, ['供应商', '按时率', '完成数', '在途误期'], tRows);
+}
+
+/* ================================================================
+ * 十、超期趋势（折线 + 十字线）
+ * ================================================================ */
+function niceCeil(v){
+  if(v <= 5) return Math.max(2, Math.ceil(v));
+  var p = Math.pow(10, Math.floor(Math.log10(v)));
+  var mults = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  for(var i = 0; i < mults.length; i++){ if(mults[i] * p >= v) return Math.round(mults[i] * p); }
+  return v;
+}
+function ticksFor(ym){
+  var step = ym <= 3 ? 1 : ym <= 8 ? 2 : ym <= 12 ? 3 : ym <= 20 ? 5 : ym <= 40 ? 10 : 20;
+  var t = [];
+  for(var v = 0; v <= ym + 0.001; v += step) t.push(Math.round(v));
+  if(t[t.length - 1] < ym) t.push(ym);
+  return t;
+}
+function renderTrend(slice){
+  var body = $('#trendBody');
+  var views = makeViews(body);
+  if(!slice.length){
+    views.chart.appendChild(el('div', 'empty', '当前筛选无订单'));
+    tvTable(views.table, ['日期', '超期订单数'], []);
+    return;
+  }
+  var preset = state.preset;
+  var ts = [];
+  if(preset === '30' || preset === '90'){
+    var N = Number(preset);
+    for(var i = 0; i < N; i++) ts.push(dayOff(-(N - 1 - i)));
+  } else {
+    for(var w = 25; w >= 0; w--) ts.push(dayOff(-7 * w));
+  }
+  $('#trendRange').textContent = (preset === 'all' ? ' · 近180天（按周）' : ' · 近' + preset + '天' + (preset === '180' ? '（按周）' : ''));
+  var vals = ts.map(function(T){ return activeOverdueAt(slice, T); });
+
+  var W = Math.max(320, $('#trendBody').clientWidth || 720);
+  var H = 224, padL = 40, padR = 18, padT = 14, padB = 26;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+  var n = ts.length;
+  var maxV = Math.max.apply(null, vals);
+  var yMax = niceCeil(Math.max(1, maxV));
+  var ticks = ticksFor(yMax);
+  function X(ix){ return padL + (n > 1 ? ix / (n - 1) * plotW : plotW / 2); }
+  function Y(v){ return padT + plotH - (v / yMax) * plotH; }
+
+  var svg = elNS('svg', { width:W, height:H, viewBox:'0 0 ' + W + ' ' + H, class:'trend-svg', role:'img' });
+  svg.setAttribute('aria-label', '超期订单数趋势折线图，共 ' + n + ' 个数据点，最新值 ' + vals[n-1] + ' 单，可用左右方向键查看');
+  svg.tabIndex = 0;
+
+  ticks.forEach(function(v){
+    if(v === 0) return;
+    svg.appendChild(elNS('line', { x1:padL, y1:Y(v), x2:W - padR, y2:Y(v), stroke:PAL.grid, 'stroke-width':1 }));
+    var t = elNS('text', { x:padL - 6, y:Y(v) + 4, 'text-anchor':'end', fill:PAL.ink2, 'font-size':'11' });
+    t.textContent = String(v);
+    svg.appendChild(t);
+  });
+  svg.appendChild(elNS('line', { x1:padL, y1:Y(0), x2:W - padR, y2:Y(0), stroke:PAL.axis, 'stroke-width':1 }));
+
+  var idxSet = {};
+  [0, Math.round((n-1)*0.25), Math.round((n-1)*0.5), Math.round((n-1)*0.75), n-1].forEach(function(ix){ idxSet[ix] = 1; });
+  Object.keys(idxSet).map(Number).sort(function(a, b){ return a - b; }).forEach(function(ix){
+    var t = elNS('text', { x:X(ix), y:H - 8, 'text-anchor':'middle', fill:PAL.ink2, 'font-size':'11' });
+    t.textContent = fmtDateShort(ts[ix]);
+    svg.appendChild(t);
+  });
+
+  var dLine = vals.map(function(v, ix){ return (ix ? 'L' : 'M') + X(ix).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+  var dArea = dLine + ' L' + X(n-1).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
+  svg.appendChild(elNS('path', { d:dArea, fill:hexA(PAL.series, 0.10) }));
+  svg.appendChild(elNS('path', { d:dLine, fill:'none', stroke:PAL.series, 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round' }));
+  if(n <= 31){
+    vals.forEach(function(v, ix){
+      svg.appendChild(elNS('circle', { cx:X(ix).toFixed(1), cy:Y(v).toFixed(1), r:4, fill:PAL.series, stroke:PAL.surface, 'stroke-width':2 }));
+    });
+  }
+  var endT = elNS('text', { x:X(n-1) - 8, y:Y(vals[n-1]) - 10, 'text-anchor':'end', fill:PAL.ink, 'font-size':'12', 'font-weight':'600' });
+  endT.textContent = String(vals[n-1]);
+  svg.appendChild(endT);
+
+  var chLine = elNS('line', { y1:padT, y2:Y(0), stroke:PAL.axis, 'stroke-width':1, visibility:'hidden' });
+  var chDot = elNS('circle', { r:4.5, fill:PAL.surface, stroke:PAL.series, 'stroke-width':2, visibility:'hidden' });
+  svg.appendChild(chLine);
+  svg.appendChild(chDot);
+  var curIdx = n - 1;
+  function setCross(ix){
+    curIdx = ix;
+    chLine.setAttribute('x1', X(ix)); chLine.setAttribute('x2', X(ix));
+    chDot.setAttribute('cx', X(ix)); chDot.setAttribute('cy', Y(vals[ix]));
+    chLine.setAttribute('visibility', 'visible');
+    chDot.setAttribute('visibility', 'visible');
+  }
+  function tipAt(ix, cx, cy){
+    showTip(cx, cy, fmtDate(ts[ix]), [{ value:vals[ix], label:'超期订单' }]);
+  }
+  var overlay = elNS('rect', { x:padL, y:padT, width:plotW, height:plotH, fill:'transparent' });
+  svg.appendChild(overlay);
+  overlay.addEventListener('pointermove', function(e){
+    var rect = svg.getBoundingClientRect();
+    var xPix = e.clientX - rect.left;
+    var ix = Math.max(0, Math.min(n - 1, Math.round((xPix - padL) / plotW * (n - 1))));
+    setCross(ix);
+    tipAt(ix, e.clientX, e.clientY);
+  });
+  overlay.addEventListener('pointerleave', function(){
+    chLine.setAttribute('visibility', 'hidden');
+    chDot.setAttribute('visibility', 'hidden');
+    hideTip();
+  });
+  svg.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      e.preventDefault();
+      var ix = curIdx + (e.key === 'ArrowRight' ? 1 : -1);
+      ix = Math.max(0, Math.min(n - 1, ix));
+      setCross(ix);
+      var rect = svg.getBoundingClientRect();
+      tipAt(ix, rect.left + X(ix), rect.top + Y(vals[ix]) - 8);
+    }
+  });
+  views.chart.appendChild(svg);
+  tvTable(views.table, ['日期', '超期订单数'], ts.map(function(T, ix){ return [fmtDate(T), vals[ix]]; }));
+}
+
+/* ================================================================
+ * 十一、订单履约明细表
+ * ================================================================ */
+var COLS = [
+  { key:'id', label:'订单号' },
+  { key:'supplier', label:'供应商' },
+  { key:'item', label:'商品' },
+  { key:'amount', label:'金额', num:true },
+  { key:'order', label:'下单日' },
+  { key:'accept', label:'接单日' },
+  { key:'planned', label:'计划到货' },
+  { key:'due', label:'超期/剩余', num:true },
+  { key:'stage', label:'当前环节' },
+  { key:'dwell', label:'环节滞留', num:true },
+  { key:'risk', label:'风险' },
+  { key:'reason', label:'延迟原因' }
+];
+function dueSortVal(o){
+  var c = o._cls;
+  if(c.risk === 'overdue' || c.risk === 'arrivedLate' || c.risk === 'doneLate') return c.overdueDays;
+  if(c.stageIdx === 5) return 0;
+  return -(c.remaining != null ? c.remaining : 0);
+}
+function sortVal(o, key){
+  var c = o._cls;
+  switch(key){
+    case 'id': return o.orderId;
+    case 'supplier': return o.supplier;
+    case 'item': return o.item;
+    case 'amount': return o.amount;
+    case 'order': return o.orderDate.getTime();
+    case 'accept': return o.acceptDate.getTime();
+    case 'planned': return o.plannedArrivalDate.getTime();
+    case 'due': return dueSortVal(o);
+    case 'stage': return c.stageIdx * 100000 + (c.stageIdx === 5 ? 0 : c.dwell);
+    case 'dwell': return c.stageIdx === 5 ? -1 : c.dwell;
+    case 'risk': return RISK_RANK[c.risk];
+    case 'reason': return o.delayReason ? REASON_MAP[o.delayReason].label : '—';
+  }
+  return 0;
+}
+function dueDisplay(o){
+  var c = o._cls;
+  if(c.risk === 'overdue' || c.risk === 'arrivedLate') return { text:'+' + c.overdueDays + ' 天', cls:'due-late' };
+  if(c.risk === 'doneLate') return { text:'晚 ' + c.overdueDays + ' 天', cls:'due-late' };
+  if(c.stageIdx === 5) return { text:'—', cls:'' };
+  var r = c.remaining != null ? c.remaining : 0;
+  return { text:'剩 ' + r + ' 天', cls:'' };
+}
+function renderTable(slice){
+  var tbl = $('#ordersTable');
+  var thead = el('thead'), trh = el('tr');
+  COLS.forEach(function(col){
+    var th = document.createElement('th');
+    if(col.num) th.className = 'num';
+    var btn = el('button');
+    btn.type = 'button';
+    btn.appendChild(el('span', null, col.label));
+    if(state.sortKey === col.key){
+      btn.appendChild(el('span', 'arrow', state.sortDir === 'desc' ? '▼' : '▲'));
+      th.setAttribute('aria-sort', state.sortDir === 'desc' ? 'descending' : 'ascending');
+    } else {
+      th.setAttribute('aria-sort', 'none');
+    }
+    btn.addEventListener('click', function(){
+      if(state.sortKey === col.key){
+        state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.sortKey = col.key;
+        var probe = slice.length ? sortVal(slice[0], col.key) : '';
+        state.sortDir = (typeof probe === 'number') ? 'desc' : 'asc';
+      }
+      renderTable(lastSlice);
+    });
+    th.appendChild(btn);
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+
+  var tbody = el('tbody');
+  if(!slice.length){
+    var trE = el('tr');
+    var tdE = el('td', null, '当前筛选无订单');
+    tdE.setAttribute('colspan', String(COLS.length));
+    trE.appendChild(tdE);
+    tbody.appendChild(trE);
+  } else {
+    var sorted = slice.slice().sort(function(a, b){
+      var va = sortVal(a, state.sortKey), vb = sortVal(b, state.sortKey);
+      var r;
+      if(typeof va === 'number' && typeof vb === 'number') r = va - vb;
+      else r = String(va).localeCompare(String(vb), 'zh');
+      return state.sortDir === 'asc' ? r : -r;
+    });
+    sorted.forEach(function(o){
+      var c = o._cls;
+      var tr = el('tr');
+      tr.tabIndex = 0;
+      tr.setAttribute('aria-label', '查看订单 ' + o.orderId + ' 履约详情');
+      tr.appendChild(el('td', null, o.orderId));
+      tr.appendChild(el('td', null, o.supplier));
+      tr.appendChild(el('td', 'item-cell', o.item));
+      tr.appendChild(el('td', 'num', fmtCNY(o.amount)));
+      tr.appendChild(el('td', null, fmtDate(o.orderDate)));
+      tr.appendChild(el('td', null, fmtDate(o.acceptDate)));
+      tr.appendChild(el('td', null, fmtDate(o.plannedArrivalDate)));
+      var dd = dueDisplay(o);
+      tr.appendChild(el('td', 'num' + (dd.cls ? ' ' + dd.cls : ''), dd.text));
+      tr.appendChild(el('td', null, STAGES[c.stageIdx]));
+      tr.appendChild(el('td', 'num', c.stageIdx === 5 ? '—' : (c.dwell === 0 ? '今日' : c.dwell + ' 天')));
+      var tdR = el('td');
+      tdR.appendChild(riskChip(c.risk));
+      tr.appendChild(tdR);
+      tr.appendChild(el('td', null, o.delayReason ? REASON_MAP[o.delayReason].label : '—'));
+      tr.addEventListener('click', function(){ openModal(o); });
+      tr.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); openModal(o); } });
+      tbody.appendChild(tr);
+    });
+  }
+  tbl.replaceChildren(thead, tbody);
+}
+
+/* ================================================================
+ * 十二、订单履约详情弹窗
+ * ================================================================ */
+function openModal(o){
+  var dlg = $('#orderModal');
+  var body = $('#modalBody');
+  var prevFocus = document.activeElement;
+  body.replaceChildren();
+  var c = o._cls;
+
+  var grid = el('div', 'info-grid');
+  function cell(k, v){
+    var cd = el('div', 'cell');
+    cd.appendChild(el('span', 'k', k));
+    cd.appendChild(el('span', 'v', v));
+    grid.appendChild(cd);
+  }
+  cell('订单号', o.orderId);
+  cell('供应商', o.supplier);
+  cell('商品', o.item);
+  cell('金额', fmtCNY(o.amount));
+  cell('下单日期', fmtDate(o.orderDate));
+  cell('接单日期', fmtDate(o.acceptDate));
+  cell('计划到货', fmtDate(o.plannedArrivalDate));
+  cell('实际到货', fmtDate(o.actualArrivalDate));
+  cell('当前环节', STAGES[c.stageIdx]);
+  var rc = el('div', 'cell');
+  rc.appendChild(el('span', 'k', '风险'));
+  rc.appendChild(riskChip(c.risk));
+  grid.appendChild(rc);
+  cell('超期天数', c.overdueDays != null ? c.overdueDays + ' 天' : '—');
+  cell('环节滞留', c.stageIdx === 5 ? '—' : (c.dwell === 0 ? '今日' : c.dwell + ' 天'));
+  cell('延迟原因', o.delayReason ? REASON_MAP[o.delayReason].label : '—');
+  body.appendChild(grid);
+
+  body.appendChild(el('div', 'tl-title', '履约时间轴'));
+  var inFlight = c.stageIdx < 5;
+  var items = [];
+  o.stageHistory.forEach(function(h, i){
+    items.push({ type:'stage', stage:h.stage, ts:h.ts, dur: i > 0 ? diffDays(o.stageHistory[i-1].ts, h.ts) : null, order:0 });
+  });
+  items.push({ type:'planned', ts:o.plannedArrivalDate, order:1 });
+  items.sort(function(a, b){
+    var d = a.ts.getTime() - b.ts.getTime();
+    if(d !== 0) return d;
+    return a.order - b.order;
+  });
+  var curTs = inFlight ? o.stageHistory[o.stageHistory.length - 1].ts.getTime() : null;
+
+  var tl = el('div', 'timeline');
+  items.forEach(function(it){
+    var cls = 'tl-item';
+    if(it.type === 'planned') cls += ' planned';
+    else if(inFlight && it.ts.getTime() === curTs) cls += ' current';
+    else cls += ' done';
+    var div = el('div', cls);
+    div.appendChild(el('div', 'tl-dot'));
+    if(it.type === 'planned'){
+      var st = el('span', 'tl-stage', '计划到货');
+      st.style.color = 'var(--ink2)';
+      st.style.fontWeight = '500';
+      div.appendChild(st);
+      div.appendChild(el('span', 'tl-date', fmtDate(it.ts)));
+      if(c.risk === 'overdue') div.appendChild(el('span', 'tl-note', '已超期 ' + c.overdueDays + ' 天，货尚未到'));
+      else if(c.risk === 'arrivedLate') div.appendChild(el('span', 'tl-note', '实际到货晚于计划 ' + c.overdueDays + ' 天'));
+      else if(c.risk === 'doneLate') div.appendChild(el('span', 'tl-note', '完成时较计划到货晚 ' + c.overdueDays + ' 天'));
+      else if(inFlight) div.appendChild(el('span', 'tl-note2', '距计划到货剩余 ' + (c.remaining != null ? c.remaining : 0) + ' 天'));
+    } else {
+      div.appendChild(el('span', 'tl-stage', it.stage));
+      div.appendChild(el('span', 'tl-date', fmtDate(it.ts)));
+      if(it.dur != null) div.appendChild(el('span', 'tl-dur', '耗时 ' + it.dur + ' 天'));
+      if(inFlight && it.ts.getTime() === curTs){
+        var avg = STAGE_AVG[c.stageIdx];
+        div.appendChild(el('span', 'tl-dur', '已滞留 ' + c.dwell + ' 天 · 环节均值 ' + (avg != null ? fmt1(avg) : '—') + ' 天'));
+      }
+      if(it.stage === '已到货' && c.risk === 'arrivedLate'){
+        div.appendChild(el('span', 'tl-note', '到货晚于计划 ' + c.overdueDays + ' 天'));
+      }
+    }
+    tl.appendChild(div);
+  });
+  body.appendChild(tl);
+
+  if(!inFlight){
+    body.appendChild(el('div', 'tl-note2', '履约周期 ' + diffDays(o.acceptDate, o.completedTs) + ' 天（接单→到货 ' + diffDays(o.acceptDate, o.actualArrivalDate) + ' 天）'));
+  }
+
+  var rb = el('div', 'reason-box');
+  var isLate = c.risk === 'overdue' || c.risk === 'arrivedLate' || c.risk === 'doneLate';
+  if(isLate && o.delayReason){
+    rb.appendChild(el('div', 'rb-t', '延迟原因：' + REASON_MAP[o.delayReason].label));
+    rb.appendChild(document.createTextNode('建议：' + REASON_MAP[o.delayReason].advice));
+  } else if(c.risk === 'warn'){
+    rb.appendChild(el('div', 'rb-t', '预警提示'));
+    rb.appendChild(document.createTextNode('该订单距计划到货较近或环节滞留偏长，建议跟进供应商确认进度。'));
+  } else {
+    rb.appendChild(el('div', 'rb-t', '状态'));
+    rb.appendChild(document.createTextNode(inFlight ? '按计划履约中。' : '已按计划完成履约。'));
+  }
+  body.appendChild(rb);
+
+  $('#modalTitle').textContent = '订单履约详情 · ' + o.orderId;
+  dlg.addEventListener('close', function onclose(){
+    dlg.removeEventListener('close', onclose);
+    if(prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+  });
+  dlg.showModal();
+}
+
+/* ================================================================
+ * 十三、状态联动 / 主题 / 初始化
+ * ================================================================ */
+var lastSlice = [];
+function setMs(id, selected){
+  var details = $('#' + id);
+  if(!details) return;
+  Array.prototype.forEach.call(details.querySelectorAll('input[type="checkbox"]'), function(cb){
+    cb.checked = selected.indexOf(cb.value) >= 0;
+  });
+  details.querySelector('summary').textContent = selected.length ? '已选 ' + selected.length + ' 项' : '全部';
+}
+function syncFilterControls(){
+  $('#fDateField').value = state.dateField;
+  $('#fPreset').value = state.preset;
+  $('#fDateStart').value = state.dateStart;
+  $('#fDateEnd').value = state.dateEnd;
+  $('#fOverdueMin').value = state.overdueMin;
+  $('#fOverdueMax').value = state.overdueMax;
+  $('#fRemainMin').value = state.remainMin;
+  $('#fRemainMax').value = state.remainMax;
+  $('#fDwellMin').value = state.dwellMin;
+  $('#fAmountMin').value = state.amountMin;
+  $('#fAmountMax').value = state.amountMax;
+  setMs('msSuppliers', state.suppliers);
+  setMs('msStages', state.stages);
+  setMs('msRisks', state.risks);
+  setMs('msReasons', state.reasons);
+  var si = $('#fSearch');
+  if(document.activeElement !== si) si.value = state.search;
+}
+function toggleInList(list, value){
+  var i = list.indexOf(value);
+  if(i >= 0) list.splice(i, 1);
+  else list.push(value);
+}
+function setStageFilter(stage){
+  toggleInList(state.stages, stage);
+  renderAll();
+}
+function setSupplierFilter(name){
+  toggleInList(state.suppliers, name);
+  renderAll();
+}
+function updateCardView(card, btn){
+  var sel = { pipeline:'#pipelineBody', bands:'#bandsBody', reasons:'#reasonsBody', suppliers:'#suppliersBody', trend:'#trendBody' }[card];
+  var host = $(sel);
+  if(!host) return;
+  var chart = host.querySelector('.cv-chart');
+  var table = host.querySelector('.cv-table');
+  if(!chart || !table) return;
+  var isTable = state.views[card] === 'table';
+  chart.hidden = isTable;
+  table.hidden = !isTable;
+  if(btn){
+    btn.setAttribute('aria-pressed', isTable ? 'true' : 'false');
+    btn.textContent = isTable ? '图' : '表';
+  }
+}
+function renderAll(){
+  refreshPal();
+  syncFilterControls();
+  lastSlice = applyFilters(ORDERS);
+  renderKpis(lastSlice);
+  renderPipeline(lastSlice);
+  renderBands(lastSlice);
+  renderReasons(lastSlice);
+  renderSuppliers(lastSlice);
+  renderTrend(lastSlice);
+  renderTable(lastSlice);
+  ['pipeline', 'bands', 'reasons', 'suppliers', 'trend'].forEach(function(card){
+    updateCardView(card, document.querySelector('.view-toggle[data-card="' + card + '"]'));
+  });
+}
+function applyTheme(t){
+  state.theme = t;
+  var root = document.documentElement;
+  if(t === 'light') root.setAttribute('data-theme', 'light');
+  else if(t === 'dark') root.setAttribute('data-theme', 'dark');
+  else root.removeAttribute('data-theme');
+  $('#themeBtn').textContent = '主题：' + (t === 'auto' ? '自动' : t === 'light' ? '浅色' : '深色');
+  try{ localStorage.setItem('fdd-theme', t); }catch(e){}
+  renderAll();
+}
+function debounce(fn, ms){
+  var t = null;
+  return function(){
+    var args = arguments, self = this;
+    clearTimeout(t);
+    t = setTimeout(function(){ fn.apply(self, args); }, ms);
+  };
+}
+
+function buildMs(listId, items, getValue, getLabel, stateKey){
+  var list = $('#' + listId);
+  list.replaceChildren();
+  items.forEach(function(it){
+    var lab = el('label', 'ms-item');
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = getValue(it);
+    cb.addEventListener('change', function(){
+      var checked = [];
+      Array.prototype.forEach.call(list.querySelectorAll('input[type="checkbox"]:checked'), function(x){
+        checked.push(x.value);
+      });
+      state[stateKey] = checked;
+      renderAll();
+    });
+    lab.appendChild(cb);
+    lab.appendChild(el('span', null, getLabel(it)));
+    list.appendChild(lab);
+  });
+}
+
+function init(){
+  tt = $('#tooltip');
+  $('#asof').textContent = '数据截至 ' + fmtDate(TODAY);
+  $('#pageSub').textContent = '供应商接单后的履约交付进展 · 超期订单 · 卡点环节 · 示例数据共 ' + ORDERS.length + ' 单';
+
+  buildMs('msSuppliersList', SUPPLIERS, function(s){ return s.name; }, function(s){ return s.name; }, 'suppliers');
+  buildMs('msStagesList', STAGES, function(s){ return s; }, function(s){ return s; }, 'stages');
+  var riskItems = [{ v:'inflight', l:'履约中' }].concat(Object.keys(RISK_LABEL).map(function(k){
+    return { v:k, l:RISK_LABEL[k] };
+  }));
+  buildMs('msRisksList', riskItems, function(r){ return r.v; }, function(r){ return r.l; }, 'risks');
+  buildMs('msReasonsList', REASONS, function(r){ return r.key; }, function(r){ return r.label; }, 'reasons');
+
+  $('#fDateField').addEventListener('change', function(e){ state.dateField = e.target.value; renderAll(); });
+  $('#fPreset').addEventListener('change', function(e){ state.preset = e.target.value; renderAll(); });
+  $('#fDateStart').addEventListener('change', function(e){ state.dateStart = e.target.value; renderAll(); });
+  $('#fDateEnd').addEventListener('change', function(e){ state.dateEnd = e.target.value; renderAll(); });
+  [
+    ['fOverdueMin', 'overdueMin'], ['fOverdueMax', 'overdueMax'],
+    ['fRemainMin', 'remainMin'], ['fRemainMax', 'remainMax'],
+    ['fDwellMin', 'dwellMin'],
+    ['fAmountMin', 'amountMin'], ['fAmountMax', 'amountMax']
+  ].forEach(function(pair){
+    $('#' + pair[0]).addEventListener('input', debounce(function(e){
+      state[pair[1]] = e.target.value;
+      renderAll();
+    }, 200));
+  });
+  $('#fSearch').addEventListener('input', debounce(function(e){ state.search = e.target.value; renderAll(); }, 250));
+  $('#fReset').addEventListener('click', function(){
+    state.preset = 'all'; state.dateField = 'order'; state.dateStart = ''; state.dateEnd = '';
+    state.suppliers = []; state.stages = []; state.risks = []; state.reasons = []; state.search = '';
+    state.overdueMin = ''; state.overdueMax = ''; state.remainMin = ''; state.remainMax = '';
+    state.dwellMin = ''; state.amountMin = ''; state.amountMax = '';
+    Array.prototype.forEach.call(document.querySelectorAll('.ms[open]'), function(d){ d.open = false; });
+    renderAll();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.view-toggle'), function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.dataset.card;
+      state.views[card] = state.views[card] === 'table' ? 'chart' : 'table';
+      updateCardView(card, btn);
+    });
+  });
+
+  $('#themeBtn').addEventListener('click', function(){
+    var order = ['auto', 'light', 'dark'];
+    applyTheme(order[(order.indexOf(state.theme) + 1) % 3]);
+  });
+
+  $('#modalClose').addEventListener('click', function(){ $('#orderModal').close(); });
+  $('#orderModal').addEventListener('click', function(e){ if(e.target === this) this.close(); });
+
+  var onResize = debounce(function(){ renderTrend(lastSlice); }, 150);
+  window.addEventListener('resize', onResize);
+
+  var saved = null;
+  try{ saved = localStorage.getItem('fdd-theme'); }catch(e){}
+  applyTheme(saved === 'light' || saved === 'dark' ? saved : 'auto');
+}
+
+if(typeof document !== 'undefined' && typeof window !== 'undefined' && document.getElementById('app')){
+  init();
+}
+</script>
+</body>
+</html>

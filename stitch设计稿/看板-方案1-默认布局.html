@@ -1,0 +1,2039 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商城交易订单履约执行跟踪看板</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ac7cd2ed25d06159===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0E3566',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2B4C7E',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#AC3400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBD0',
+        'light-on-secondary-container': '#5D1900',
+        'light-tertiary': '#4B2F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDC',
+        'light-on-tertiary-container': '#452B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#14532D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#78350F',
+        'light-background': '#F4F5F7',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E2ED',
+        'light-on-surface-variant': '#43474F',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#A9C7FF',
+        'dark-primary': '#A9C7FF',
+        'dark-on-primary': '#063061',
+        'dark-primary-container': '#2B4C7E',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#FFB59D',
+        'dark-on-secondary': '#5D1800',
+        'dark-secondary-container': '#832600',
+        'dark-on-secondary-container': '#FFD8CC',
+        'dark-tertiary': '#F3BD72',
+        'dark-on-tertiary': '#452B00',
+        'dark-tertiary-container': '#694400',
+        'dark-on-tertiary-container': '#FFEEDC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#052E16',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-background': '#0B1220',
+        'dark-on-background': '#E2E8F0',
+        'dark-surface': '#111A2B',
+        'dark-surface-dim': '#0B1220',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#090F1A',
+        'dark-surface-container-low': '#111A2B',
+        'dark-surface-container': '#162238',
+        'dark-surface-container-high': '#1E2D47',
+        'dark-surface-container-highest': '#293B59',
+        'dark-on-surface': '#E2E8F0',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#9FACBF',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#E2E8F0',
+        'dark-inverse-on-surface': '#0B1C30',
+        'dark-inverse-primary': '#2B4C7E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', '"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        'title': ['"Inter"', '"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        'headline': ['"Inter"', '"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        'label': ['"Inter"', '"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'Consolas', '"Noto Sans SC"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'page-title': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+    @media (forced-colors: active) {
+      .badge-risk, .bar-segment { border: 1px solid CanvasText; }
+    }
+    dialog::backdrop {
+      background: rgba(11, 28, 48, 0.55);
+    }
+    .dark dialog::backdrop {
+      background: rgba(3, 10, 20, 0.72);
+    }
+
+    /* Rich Theme 1: 森境翡翠 (Deep Botanical Emerald) */
+    html[data-theme="forest"] body,
+    html[data-theme="forest"] .dark\:bg-dark-background { background-color: #071914 !important; }
+    html[data-theme="forest"] .dark\:bg-dark-surface { background-color: #0D261F !important; }
+    html[data-theme="forest"] .dark\:bg-dark-surface-container { background-color: #13332A !important; }
+    html[data-theme="forest"] .dark\:bg-dark-surface-container-high { background-color: #1A4237 !important; }
+    html[data-theme="forest"] .dark\:bg-dark-primary { background-color: #34D399 !important; }
+    html[data-theme="forest"] .dark\:bg-dark-secondary { background-color: #FBBF24 !important; }
+    html[data-theme="forest"] .dark\:text-dark-on-background,
+    html[data-theme="forest"] .dark\:text-dark-on-surface { color: #E6F4EF !important; }
+    html[data-theme="forest"] .dark\:text-dark-on-surface-variant { color: #9ED1BF !important; }
+    html[data-theme="forest"] .dark\:text-dark-outline { color: #7BB8A3 !important; }
+    html[data-theme="forest"] .dark\:text-dark-primary { color: #34D399 !important; }
+    html[data-theme="forest"] .dark\:text-dark-on-primary { color: #042F21 !important; }
+    html[data-theme="forest"] .dark\:text-dark-secondary { color: #FBBF24 !important; }
+    html[data-theme="forest"] .dark\:border-dark-outline-variant { border-color: #214D40 !important; }
+    html[data-theme="forest"] .dark\:border-dark-primary { border-color: #34D399 !important; }
+
+    /* Rich Theme 2: 暖沙琥珀 (Warm Parchment & Sienna) */
+    html[data-theme="amber"] body,
+    html[data-theme="amber"] .bg-light-background { background-color: #F5EFE4 !important; }
+    html[data-theme="amber"] .bg-light-surface { background-color: #FFFDF8 !important; }
+    html[data-theme="amber"] .bg-light-surface-container-low { background-color: #FAF5EC !important; }
+    html[data-theme="amber"] .bg-light-surface-container { background-color: #F0E7D8 !important; }
+    html[data-theme="amber"] .bg-light-primary { background-color: #9A3412 !important; }
+    html[data-theme="amber"] .bg-light-secondary { background-color: #0F766E !important; }
+    html[data-theme="amber"] .text-light-on-background,
+    html[data-theme="amber"] .text-light-on-surface { color: #291D12 !important; }
+    html[data-theme="amber"] .text-light-on-surface-variant { color: #5C4938 !important; }
+    html[data-theme="amber"] .text-light-outline { color: #7C6652 !important; }
+    html[data-theme="amber"] .text-light-primary { color: #9A3412 !important; }
+    html[data-theme="amber"] .text-light-on-primary { color: #FFFFFF !important; }
+    html[data-theme="amber"] .text-light-secondary { color: #0F766E !important; }
+    html[data-theme="amber"] .border-light-outline-variant { border-color: #DFD3C0 !important; }
+    html[data-theme="amber"] .border-light-primary { border-color: #9A3412 !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="max-w-[1360px] mx-auto px-gutter-lg md:px-page-margin py-gutter-xl flex flex-col gap-section">
+
+    <!-- 页头 -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[28px] text-light-primary dark:text-dark-primary" aria-hidden="true">analytics</span>
+          <h1 data-design-text-token="page-title" style="font-family: &#39;Zen Maru Gothic&#39;, &#39;Noto Sans SC&#39;, sans-serif;" class="font-headline text-page-title text-light-on-surface dark:text-dark-on-surface text-balance">商城交易订单履约执行跟踪看板</h1>
+        </div>
+        <p id="header-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          加载履约数据中...
+        </p>
+      </div>
+
+      <div class="flex items-center gap-gutter-md self-start sm:self-center">
+        <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">calendar_today</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">截至</span>
+          <span id="as-of-date" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">--</span>
+        </div>
+
+        <!-- 主题色选择器 -->
+        <div class="relative" id="theme-selector">
+          <button id="theme-toggle-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="选择主题配色" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change">
+            <span id="theme-swatch" class="w-3 h-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+            <span id="theme-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">contrast</span>
+            <span id="theme-label" data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">主题：自动</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="theme-menu" role="listbox" aria-label="主题配色选项" class="hidden absolute right-0 top-full mt-1.5 w-56 z-40 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-xs flex flex-col gap-0.5">
+            <button type="button" role="option" data-theme-opt="auto" aria-selected="true" class="theme-opt-btn flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">contrast</span>
+                <span>自动（跟随系统）</span>
+              </span>
+              <span class="theme-check material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="option" data-theme-opt="light" aria-selected="false" class="theme-opt-btn flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant shrink-0" style="background: linear-gradient(135deg, #F4F5F7 50%, #0E3566 50%);" aria-hidden="true"></span>
+                <span>浅色 · 钢青赤陶</span>
+              </span>
+              <span class="theme-check hidden material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="option" data-theme-opt="dark" aria-selected="false" class="theme-opt-btn flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant shrink-0" style="background: linear-gradient(135deg, #0B1220 50%, #A9C7FF 50%);" aria-hidden="true"></span>
+                <span>深色 · 午夜钢蓝</span>
+              </span>
+              <span class="theme-check hidden material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">check</span>
+            </button>
+            <div class="my-1 border-t border-light-outline-variant dark:border-dark-outline-variant"></div>
+            <button type="button" role="option" data-theme-opt="forest" aria-selected="false" class="theme-opt-btn flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant shrink-0" style="background: linear-gradient(135deg, #071914 50%, #34D399 50%);" aria-hidden="true"></span>
+                <span>森境翡翠（深林绿）</span>
+              </span>
+              <span class="theme-check hidden material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="option" data-theme-opt="amber" aria-selected="false" class="theme-opt-btn flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant shrink-0" style="background: linear-gradient(135deg, #F5EFE4 50%, #9A3412 50%);" aria-hidden="true"></span>
+                <span>暖沙琥珀（羊皮纸）</span>
+              </span>
+              <span class="theme-check hidden material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 筛选区（两行） -->
+    <section aria-label="订单筛选" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- 第一行：常用筛选 -->
+      <div class="flex flex-wrap items-end gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-date-field" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">日期字段</label>
+          <select id="filter-date-field" class="h-8 px-gutter-sm py-0 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <option value="orderDate">下单日</option>
+            <option value="acceptDate">接单日</option>
+            <option value="plannedArrivalDate">计划到货</option>
+            <option value="actualArrivalDate">实际到货</option>
+            <option value="completedTs">完成日</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">快捷时间</span>
+          <div id="quick-range-group" role="group" aria-label="快捷时间" class="inline-flex rounded border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container">
+            <button type="button" data-range="all" aria-pressed="true" class="quick-range-btn h-8 px-gutter-sm font-label text-label-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change">全部</button>
+            <button type="button" data-range="7" aria-pressed="false" class="quick-range-btn h-8 px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-l border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change">近7天</button>
+            <button type="button" data-range="30" aria-pressed="false" class="quick-range-btn h-8 px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-l border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change">近30天</button>
+            <button type="button" data-range="90" aria-pressed="false" class="quick-range-btn h-8 px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-l border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change">近90天</button>
+            <button type="button" data-range="180" aria-pressed="false" class="quick-range-btn h-8 px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-l border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change">近180天</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">起止日期</span>
+          <div class="flex items-center gap-gutter-xs">
+            <input id="filter-start-date" type="date" aria-label="开始日期" class="h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <span class="text-light-outline dark:text-dark-outline">—</span>
+            <input id="filter-end-date" type="date" aria-label="结束日期" class="h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+
+        <!-- 多选下拉：供应商 -->
+        <div class="relative flex flex-col gap-gutter-xs" data-multiselect="suppliers">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">供应商</span>
+          <button type="button" aria-expanded="false" class="ms-trigger h-8 min-w-[128px] px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm flex items-center justify-between gap-gutter-xs hover:border-light-outline dark:hover:border-dark-outline">
+            <span class="ms-label truncate">全部</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="ms-menu hidden absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto z-30 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-xs"></div>
+        </div>
+
+        <!-- 多选下拉：当前环节 -->
+        <div class="relative flex flex-col gap-gutter-xs" data-multiselect="stages">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">当前环节</span>
+          <button type="button" aria-expanded="false" class="ms-trigger h-8 min-w-[120px] px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm flex items-center justify-between gap-gutter-xs hover:border-light-outline dark:hover:border-dark-outline">
+            <span class="ms-label truncate">全部</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="ms-menu hidden absolute top-full left-0 mt-1 w-48 max-h-60 overflow-y-auto z-30 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-xs"></div>
+        </div>
+
+        <!-- 多选下拉：风险 -->
+        <div class="relative flex flex-col gap-gutter-xs" data-multiselect="risks">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">风险分类</span>
+          <button type="button" aria-expanded="false" class="ms-trigger h-8 min-w-[128px] px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm flex items-center justify-between gap-gutter-xs hover:border-light-outline dark:hover:border-dark-outline">
+            <span class="ms-label truncate">全部</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="ms-menu hidden absolute top-full left-0 mt-1 w-52 max-h-64 overflow-y-auto z-30 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-xs"></div>
+        </div>
+
+        <!-- 关键词搜索 -->
+        <div class="flex flex-col gap-gutter-xs flex-1 min-w-[180px]">
+          <label for="filter-keyword" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">关键词搜索</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="filter-keyword" type="search" placeholder="订单号 / 供应商 / 商品..." class="w-full h-8 pl-8 pr-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+
+        <!-- 重置筛选 -->
+        <!-- COMPONENT: button-secondary -->
+        <button id="reset-filters-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-8 inline-flex items-center justify-center gap-gutter-xs px-gutter-md rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">重置筛选</span>
+        </button>
+      </div>
+
+      <!-- 第二行：高级筛选 -->
+      <div class="flex flex-wrap items-end gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <!-- 多选下拉：延迟原因 -->
+        <div class="relative flex flex-col gap-gutter-xs" data-multiselect="reasons">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">延迟原因</span>
+          <button type="button" aria-expanded="false" class="ms-trigger h-8 min-w-[140px] px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm flex items-center justify-between gap-gutter-xs hover:border-light-outline dark:hover:border-dark-outline">
+            <span class="ms-label truncate">全部</span>
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="ms-menu hidden absolute top-full left-0 mt-1 w-52 max-h-60 overflow-y-auto z-30 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg p-gutter-xs"></div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">超期天数</span>
+          <div class="flex items-center gap-gutter-xs">
+            <input id="filter-overdue-min" type="number" min="0" placeholder="最小" aria-label="超期天数最小" class="w-20 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <span class="text-light-outline dark:text-dark-outline">—</span>
+            <input id="filter-overdue-max" type="number" min="0" placeholder="最大" aria-label="超期天数最大" class="w-20 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">剩余天数</span>
+          <div class="flex items-center gap-gutter-xs">
+            <input id="filter-remain-min" type="number" placeholder="最小" aria-label="剩余天数最小" class="w-20 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <span class="text-light-outline dark:text-dark-outline">—</span>
+            <input id="filter-remain-max" type="number" placeholder="最大" aria-label="剩余天数最大" class="w-20 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="filter-dwell-min" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">环节滞留 ≥ (天)</label>
+          <input id="filter-dwell-min" type="number" min="0" placeholder="天数" class="w-24 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">金额区间 (元)</span>
+          <div class="flex items-center gap-gutter-xs">
+            <input id="filter-amount-min" type="number" min="0" placeholder="最小" aria-label="金额最小" class="w-24 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+            <span class="text-light-outline dark:text-dark-outline">—</span>
+            <input id="filter-amount-max" type="number" min="0" placeholder="最大" aria-label="金额最大" class="w-24 h-8 px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI 行（6 个指标卡，主卡双倍宽） -->
+    <section aria-label="核心履约指标" id="kpi-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-gutter-lg items-stretch">
+      <!-- 动态渲染 -->
+    </section>
+
+    <!-- 履约链路 · 各环节订单分布 -->
+    <section aria-label="履约链路分布" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">履约链路 · 各环节订单分布</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">点击任意环节行可按该环节筛选（再次点击取消）；蓝段为未误期，红段为其中超期</p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-md text-body-sm font-body text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-light-primary dark:bg-dark-primary inline-block"></span>未误期</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-light-error dark:bg-dark-error inline-block"></span>其中超期</span>
+          </div>
+          <button type="button" data-view-toggle="pipeline" aria-pressed="false" class="view-toggle-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_chart</span>
+            <span class="toggle-text">切换表格</span>
+          </button>
+        </div>
+      </header>
+      <div id="pipeline-body" class="relative"></div>
+    </section>
+
+    <!-- 三联分析卡：超期天数分布 / 超期原因分布 / 供应商履约 -->
+    <section aria-label="多维分析" class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+      <!-- 卡1：超期天数分布 -->
+      <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">超期天数分布</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">进行中超期订单时长分档</p>
+          </div>
+          <button type="button" data-view-toggle="buckets" aria-pressed="false" class="view-toggle-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">table_chart</span>
+            <span class="toggle-text">表格</span>
+          </button>
+        </header>
+        <div id="buckets-body" class="flex-1 flex flex-col justify-center"></div>
+      </article>
+
+      <!-- 卡2：超期原因分布 -->
+      <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">超期原因分布</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">误期订单（含曾超期完成）归因</p>
+          </div>
+          <button type="button" data-view-toggle="reasons" aria-pressed="false" class="view-toggle-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">table_chart</span>
+            <span class="toggle-text">表格</span>
+          </button>
+        </header>
+        <div id="reasons-body" class="flex-1 flex flex-col justify-center"></div>
+      </article>
+
+      <!-- 卡3：供应商履约 -->
+      <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">供应商履约排行</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">按时交付率（点击行筛选供应商）</p>
+          </div>
+          <button type="button" data-view-toggle="suppliers" aria-pressed="false" class="view-toggle-btn inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">table_chart</span>
+            <span class="toggle-text">表格</span>
+          </button>
+        </header>
+        <div id="suppliers-body" class="flex-1 flex flex-col justify-center"></div>
+      </article>
+    </section>
+
+    <!-- 超期订单数趋势卡 -->
+    <section aria-label="超期订单数趋势" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 id="trend-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">超期订单数趋势（按周 · 近26周）</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">口径：该日/周末时点仍处于超期状态且未按时到货的订单数（支持鼠标悬停或左右方向键查看）</p>
+        </div>
+        <button type="button" data-view-toggle="trend" aria-pressed="false" class="view-toggle-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_chart</span>
+          <span class="toggle-text">切换表格</span>
+        </button>
+      </header>
+      <div id="trend-body" class="relative"></div>
+    </section>
+
+    <!-- 订单履约明细表 -->
+    <section aria-label="订单履约明细表" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+      <header class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">订单履约明细表</h2>
+        <p id="table-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">点击列头排序，点击任意订单行查看履约时间轴与建议动作</p>
+      </header>
+
+      <!-- COMPONENT: table-interactive -->
+      <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-auto max-h-[300px] border border-light-outline-variant dark:border-dark-outline-variant rounded-md bg-light-surface dark:bg-dark-surface">
+        <table class="w-full border-collapse text-left min-w-[1120px]">
+          <thead id="orders-thead" class="sticky top-0 z-10 bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant"></thead>
+          <tbody id="orders-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 订单履约详情弹窗 -->
+  <!-- COMPONENT: modal-standard -->
+  <dialog id="order-detail-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-order-title" aria-describedby="modal-order-desc" class="w-[94vw] max-w-5xl rounded-md bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant p-0 shadow-2xl">
+    <header class="flex items-start justify-between gap-gutter-md px-gutter-xl py-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <h2 id="modal-order-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">订单履约详情</h2>
+        <span id="modal-order-desc" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"></span>
+        <span id="modal-order-badge"></span>
+      </div>
+      <button id="modal-close-x" type="button" aria-label="关闭弹窗" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div id="modal-order-body" class="p-gutter-xl space-y-gutter-xl max-h-[80vh] overflow-y-auto">
+      <!-- 动态渲染：信息网格 + 履约时间轴 + 建议框 -->
+    </div>
+
+    <footer class="flex items-center justify-end gap-gutter-sm px-gutter-xl py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+      <button id="modal-close-btn" type="button" class="px-gutter-lg py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+        <span data-design-text-token="label-md" class="font-label text-label-md">关闭</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 常量与字典定义（严格对齐 PRD 第 4 章与第 7 章）
+      // =========================================================================
+      const STAGES = ['备货中', '待发货', '运输中', '已到货', '待验收', '已完成'];
+      const IN_TRANSIT_STAGES = ['备货中', '待发货', '运输中', '已到货', '待验收'];
+
+      const DELAY_REASONS = {
+        '缺货待补': { stage: '备货中', action: '联系供应商确认补货到仓时间，必要时协商分批发货优先交付' },
+        '生产排期延误': { stage: '备货中', action: '索取最新排期承诺，评估是否启用备选供应商' },
+        '物流揽收延迟': { stage: '待发货', action: '催促承运商揽收，并确认最新发运计划' },
+        '干线运输延误': { stage: '运输中', action: '跟踪在途轨迹，与物流方确认预计到达时间' },
+        '待预约卸货': { stage: '已到货', action: '协调仓库卸货时段，优先安排超期订单' },
+        '验收排期待安排': { stage: '待验收', action: '尽快安排验收，释放占用库位' },
+        '质检异议处理': { stage: '待验收', action: '组织质检复核，明确处理结论与责任归属' }
+      };
+
+      const RISK_META = {
+        overdue:     { label: '已超期',     icon: 'error',         variant: 'error',   cls: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' },
+        arrivedLate: { label: '到货超期',   icon: 'running_with_errors', variant: 'error', cls: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' },
+        warn:        { label: '预警',       icon: 'warning',       variant: 'warning', cls: 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container' },
+        ok:          { label: '正常',       icon: 'local_shipping', variant: 'status', cls: 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant' },
+        doneLate:    { label: '曾超期完成', icon: 'history',       variant: 'warning', cls: 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container' },
+        doneOk:      { label: '已按时完成', icon: 'check_circle',  variant: 'success', cls: 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container' }
+      };
+
+      const SUPPLIERS = [
+        '华东智造精密', '南方云仓物流链', '捷顺光电科技', '博远工业耗材', '晨光办公集采',
+        '鼎力包装材料', '恒瑞医疗器械', '泰安冷链食品', '锐驰汽车配件', '远航家居供应链'
+      ];
+
+      const ITEMS = [
+        '工业级温湿度传感器 × 120套', '高强度瓦楞纸箱(大号) × 5000件', '无尘室防静电服 × 300套',
+        'A4高速打印纸70g × 800箱', 'LED防爆照明灯具 × 60台', '冷链蓄冷冰排 × 2000个',
+        '精密伺服电机模组 × 24台', '医用一次性丁腈手套 × 400箱', '商用不锈钢货架 × 45组',
+        '新能源充电线束总成 × 150条', '高精度条码扫描枪 × 80台', '环保可降解缓冲气柱袋 × 3000米'
+      ];
+
+      // =========================================================================
+      // 2. 日期与确定性随机数工具
+      // =========================================================================
+      const DAY_MS = 86400000;
+      const now = new Date();
+      const TODAY = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+
+      function addDays(date, days) {
+        return new Date(date.getTime() + days * DAY_MS);
+      }
+
+      function diffDays(a, b) {
+        return Math.round((a.getTime() - b.getTime()) / DAY_MS);
+      }
+
+      function fmtDate(d) {
+        if (!d) return '—';
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateInput(str) {
+        if (!str) return null;
+        const [y, m, d] = str.split('-').map(Number);
+        if (!y || !m || !d) return null;
+        return new Date(Date.UTC(y, m - 1, d));
+      }
+
+      function fmtRMB(val) {
+        return '¥' + Number(val).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rand = mulberry32(20261202);
+      function randInt(min, max) {
+        return Math.floor(rand() * (max - min + 1)) + min;
+      }
+      function pick(arr) {
+        return arr[Math.floor(rand() * arr.length)];
+      }
+      function reasonForStage(stage) {
+        const list = Object.keys(DELAY_REASONS).filter(r => DELAY_REASONS[r].stage === stage);
+        return list.length ? pick(list) : '干线运输延误';
+      }
+
+      // =========================================================================
+      // 3. 确定性 150 单模拟数据生成（50 在途 + 100 已完成）+ 校验护栏
+      // =========================================================================
+      function generateOrders() {
+        const orders = [];
+        let seq = 1;
+
+        function nextId(date) {
+          const ymd = fmtDate(date).replace(/-/g, '');
+          return `PO-${ymd}-${String(seq++).padStart(3, '0')}`;
+        }
+
+        // 50 条在途单：显式覆盖各环节 × 风险配额
+        const inTransitPlan = [
+          // 备货中 (11)
+          { stageIdx: 0, risk: 'overdue', count: 3 },
+          { stageIdx: 0, risk: 'warn', count: 3 },
+          { stageIdx: 0, risk: 'ok', count: 5 },
+          // 待发货 (10)
+          { stageIdx: 1, risk: 'overdue', count: 3 },
+          { stageIdx: 1, risk: 'warn', count: 3 },
+          { stageIdx: 1, risk: 'ok', count: 4 },
+          // 运输中 (12)
+          { stageIdx: 2, risk: 'overdue', count: 4 },
+          { stageIdx: 2, risk: 'warn', count: 3 },
+          { stageIdx: 2, risk: 'ok', count: 5 },
+          // 已到货 (9)
+          { stageIdx: 3, risk: 'arrivedLate', count: 3 },
+          { stageIdx: 3, risk: 'warn', count: 2 },
+          { stageIdx: 3, risk: 'ok', count: 4 },
+          // 待验收 (8)
+          { stageIdx: 4, risk: 'arrivedLate', count: 3 },
+          { stageIdx: 4, risk: 'warn', count: 2 },
+          { stageIdx: 4, risk: 'ok', count: 3 }
+        ];
+
+        inTransitPlan.forEach(plan => {
+          for (let i = 0; i < plan.count; i++) {
+            const supplier = SUPPLIERS[(seq + i) % SUPPLIERS.length];
+            const item = ITEMS[(seq * 3 + i) % ITEMS.length];
+            const amount = randInt(8, 260) * 500;
+
+            let stageDurations = [];
+            let dwell = 1;
+            let plannedArrivalDate;
+            let actualArrivalDate = null;
+            let delayReason = null;
+
+            if (plan.risk === 'overdue') {
+              const overdueDays = [2, 4, 6, 9, 13, 18][i % 6];
+              dwell = randInt(3, 8);
+              for (let s = 0; s < plan.stageIdx; s++) stageDurations.push(randInt(1, 3));
+              plannedArrivalDate = addDays(TODAY, -overdueDays);
+              delayReason = reasonForStage(STAGES[plan.stageIdx]);
+            } else if (plan.risk === 'arrivedLate') {
+              const lateDays = [2, 5, 10][i % 3];
+              dwell = randInt(2, 6);
+              for (let s = 0; s < plan.stageIdx; s++) stageDurations.push(randInt(2, 4));
+              actualArrivalDate = addDays(TODAY, -(plan.stageIdx === 3 ? dwell : dwell + randInt(1, 2)));
+              plannedArrivalDate = addDays(actualArrivalDate, -lateDays);
+              delayReason = reasonForStage(STAGES[plan.stageIdx]);
+            } else if (plan.risk === 'warn') {
+              for (let s = 0; s < plan.stageIdx; s++) stageDurations.push(randInt(1, 2));
+              if (plan.stageIdx <= 1 && i % 2 === 0) {
+                // 临期预警：距计划到货 <= 2天
+                dwell = randInt(1, 2);
+                plannedArrivalDate = addDays(TODAY, randInt(0, 2));
+              } else {
+                // 滞留超均值预警
+                dwell = randInt(7, 11);
+                plannedArrivalDate = addDays(TODAY, randInt(4, 10));
+              }
+              if (plan.stageIdx >= 3) {
+                actualArrivalDate = addDays(TODAY, -(plan.stageIdx === 3 ? dwell : dwell + 1));
+                if (actualArrivalDate > plannedArrivalDate) plannedArrivalDate = addDays(actualArrivalDate, 2);
+              }
+            } else {
+              // ok
+              dwell = randInt(0, 2);
+              for (let s = 0; s < plan.stageIdx; s++) stageDurations.push(randInt(1, 2));
+              plannedArrivalDate = addDays(TODAY, randInt(4, 15));
+              if (plan.stageIdx >= 3) {
+                actualArrivalDate = addDays(TODAY, -(plan.stageIdx === 3 ? dwell : dwell + 1));
+              }
+            }
+
+            const totalPast = stageDurations.reduce((a, b) => a + b, 0) + dwell;
+            const acceptDate = addDays(TODAY, -totalPast);
+            const orderDate = addDays(acceptDate, -randInt(1, 2));
+
+            const stageHistory = [];
+            let cur = acceptDate;
+            for (let s = 0; s <= plan.stageIdx; s++) {
+              stageHistory.push({ stage: STAGES[s], ts: cur });
+              if (s < plan.stageIdx) cur = addDays(cur, stageDurations[s]);
+            }
+
+            orders.push({
+              orderId: nextId(orderDate),
+              supplier,
+              item,
+              amount,
+              orderDate,
+              acceptDate,
+              plannedArrivalDate,
+              actualArrivalDate,
+              completedTs: null,
+              stageHistory,
+              delayReason,
+              _expectedRisk: plan.risk
+            });
+          }
+        });
+
+        // 100 条已完成单：10 家供应商 × 10 单，按时率梯度分布（70% ~ 100%）
+        const supplierOnTimeTargets = [10, 10, 9, 9, 9, 8, 8, 8, 7, 6]; // 共84按时，16曾超期
+        SUPPLIERS.forEach((supplier, sIdx) => {
+          const onTimeQuota = supplierOnTimeTargets[sIdx];
+          for (let j = 0; j < 10; j++) {
+            const isOnTime = j < onTimeQuota;
+            const completedAgo = randInt(2, 165);
+            const completedTs = addDays(TODAY, -completedAgo);
+            const d0 = randInt(1, 3), d1 = randInt(1, 2), d2 = randInt(2, 5), d3 = randInt(1, 2), d4 = randInt(1, 2);
+            const acceptDate = addDays(completedTs, -(d0 + d1 + d2 + d3 + d4));
+            const orderDate = addDays(acceptDate, -randInt(1, 2));
+            const actualArrivalDate = addDays(acceptDate, d0 + d1 + d2);
+            const plannedArrivalDate = isOnTime
+              ? addDays(actualArrivalDate, randInt(0, 3))
+              : addDays(actualArrivalDate, -randInt(2, 9));
+
+            const stageHistory = [
+              { stage: '备货中', ts: acceptDate },
+              { stage: '待发货', ts: addDays(acceptDate, d0) },
+              { stage: '运输中', ts: addDays(acceptDate, d0 + d1) },
+              { stage: '已到货', ts: actualArrivalDate },
+              { stage: '待验收', ts: addDays(actualArrivalDate, d3) },
+              { stage: '已完成', ts: completedTs }
+            ];
+
+            const delayStage = pick(['备货中', '待发货', '运输中', '已到货', '待验收']);
+            const delayReason = isOnTime ? null : reasonForStage(delayStage);
+
+            orders.push({
+              orderId: nextId(orderDate),
+              supplier,
+              item: ITEMS[(sIdx * 7 + j) % ITEMS.length],
+              amount: randInt(10, 220) * 500,
+              orderDate,
+              acceptDate,
+              plannedArrivalDate,
+              actualArrivalDate,
+              completedTs,
+              stageHistory,
+              delayReason,
+              _expectedRisk: isOnTime ? 'doneOk' : 'doneLate'
+            });
+          }
+        });
+
+        return orders;
+      }
+
+      const ORDERS = generateOrders();
+
+      // 计算各环节历史滞留均值（STAGE_AVG）
+      const STAGE_AVG = {};
+      IN_TRANSIT_STAGES.forEach(stage => {
+        let sum = 0, cnt = 0;
+        ORDERS.forEach(o => {
+          const idx = o.stageHistory.findIndex(h => h.stage === stage);
+          if (idx === -1) return;
+          const start = o.stageHistory[idx].ts;
+          const end = (idx + 1 < o.stageHistory.length) ? o.stageHistory[idx + 1].ts : TODAY;
+          sum += Math.max(0, diffDays(end, start));
+          cnt++;
+        });
+        STAGE_AVG[stage] = cnt ? +(sum / cnt).toFixed(1) : 2.0;
+      });
+
+      // 派生字段与风险分类（严格按 PRD 4.2 口径，不由数据源提供）
+      ORDERS.forEach(o => {
+        // 校验护栏 1：时间线首环节与单调递增
+        if (!o.stageHistory.length || o.stageHistory[0].stage !== '备货中') {
+          throw new Error(`Invalid stageHistory start for ${o.orderId}`);
+        }
+        for (let i = 1; i < o.stageHistory.length; i++) {
+          if (o.stageHistory[i].ts < o.stageHistory[i - 1].ts) {
+            throw new Error(`Non-monotonic stageHistory for ${o.orderId}`);
+          }
+        }
+
+        const lastEntry = o.stageHistory[o.stageHistory.length - 1];
+        const currentStage = lastEntry.stage;
+        const isCompleted = currentStage === '已完成';
+        const dwellDays = isCompleted ? null : Math.max(0, diffDays(TODAY, lastEntry.ts));
+
+        let risk = 'ok';
+        let overdueDays = 0;
+        let remainDays = diffDays(o.plannedArrivalDate, TODAY);
+
+        if (isCompleted) {
+          if (o.actualArrivalDate > o.plannedArrivalDate) {
+            risk = 'doneLate';
+            overdueDays = diffDays(o.actualArrivalDate, o.plannedArrivalDate);
+          } else {
+            risk = 'doneOk';
+            overdueDays = 0;
+          }
+        } else {
+          const isPreArrival = ['备货中', '待发货', '运输中'].includes(currentStage);
+          if (isPreArrival && TODAY > o.plannedArrivalDate) {
+            risk = 'overdue';
+            overdueDays = diffDays(TODAY, o.plannedArrivalDate);
+          } else if (!isPreArrival && o.actualArrivalDate && o.actualArrivalDate > o.plannedArrivalDate) {
+            risk = 'arrivedLate';
+            overdueDays = diffDays(o.actualArrivalDate, o.plannedArrivalDate);
+          } else {
+            const avg = STAGE_AVG[currentStage] || 2;
+            const warnByDue = ['备货中', '待发货'].includes(currentStage) && remainDays <= 2;
+            const warnByDwell = dwellDays > Math.max(avg * 1.5, avg + 2);
+            risk = (warnByDue || warnByDwell) ? 'warn' : 'ok';
+          }
+        }
+
+        const isLate = ['overdue', 'arrivedLate', 'doneLate'].includes(risk);
+        if (isLate && !o.delayReason) {
+          throw new Error(`Missing delayReason for late order ${o.orderId}`);
+        }
+        if (!isLate && o.delayReason) {
+          throw new Error(`Unexpected delayReason on non-late order ${o.orderId}`);
+        }
+
+        o._cls = {
+          currentStage,
+          isCompleted,
+          dwellDays,
+          risk,
+          overdueDays,
+          remainDays,
+          isLate,
+          isInTransitOverdue: risk === 'overdue' || risk === 'arrivedLate',
+          cycleDays: isCompleted ? diffDays(o.actualArrivalDate, o.acceptDate) : null
+        };
+      });
+
+      // 历史某时点"仍处超期"口径（PRD 4.2）
+      function isOverdueAtDate(order, dt) {
+        if (order.acceptDate > dt) return false;
+        if (order.plannedArrivalDate >= dt) return false;
+        if (order.completedTs && order.completedTs <= dt) return false;
+        if (order.actualArrivalDate && order.actualArrivalDate <= order.plannedArrivalDate) return false;
+        return true;
+      }
+
+      // =========================================================================
+      // 4. 状态管理（筛选、排序、视图切换、主题）
+      // =========================================================================
+      const state = {
+        dateField: 'orderDate',
+        quickRange: 'all',
+        startDate: '',
+        endDate: '',
+        suppliers: new Set(),
+        stages: new Set(),
+        risks: new Set(),
+        reasons: new Set(),
+        keyword: '',
+        overdueMin: '',
+        overdueMax: '',
+        remainMin: '',
+        remainMax: '',
+        dwellMin: '',
+        amountMin: '',
+        amountMax: '',
+        sortKey: 'overdueDays',
+        sortDir: 'desc',
+        viewTable: { pipeline: false, buckets: false, reasons: false, suppliers: false, trend: false }
+      };
+
+      // =========================================================================
+      // 5. 主题切换（自动 / 浅色 / 深色 / 森境翡翠 / 暖沙琥珀，try/catch 包裹 localStorage）
+      // =========================================================================
+      const THEME_MODES = ['auto', 'light', 'dark', 'forest', 'amber'];
+      const THEME_LABELS = {
+        auto: '主题：自动',
+        light: '主题：浅色',
+        dark: '主题：深色',
+        forest: '主题：森境翡翠',
+        amber: '主题：暖沙琥珀'
+      };
+      const THEME_ICONS = {
+        auto: 'contrast',
+        light: 'light_mode',
+        dark: 'dark_mode',
+        forest: 'forest',
+        amber: 'wb_twilight'
+      };
+      const THEME_SWATCHES = {
+        auto: 'linear-gradient(135deg, #F4F5F7 50%, #0E3566 50%)',
+        light: 'linear-gradient(135deg, #F4F5F7 50%, #0E3566 50%)',
+        dark: 'linear-gradient(135deg, #0B1220 50%, #A9C7FF 50%)',
+        forest: 'linear-gradient(135deg, #071914 50%, #34D399 50%)',
+        amber: 'linear-gradient(135deg, #F5EFE4 50%, #9A3412 50%)'
+      };
+      let currentThemeMode = 'auto';
+
+      try {
+        const saved = localStorage.getItem('fulfillment_theme_mode');
+        if (THEME_MODES.includes(saved)) currentThemeMode = saved;
+      } catch (e) {}
+
+      function applyTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = currentThemeMode === 'dark' || currentThemeMode === 'forest' || (currentThemeMode === 'auto' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.setAttribute('data-theme', currentThemeMode);
+        document.getElementById('theme-label').textContent = THEME_LABELS[currentThemeMode];
+        document.getElementById('theme-icon').textContent = THEME_ICONS[currentThemeMode];
+        const swatch = document.getElementById('theme-swatch');
+        if (swatch) swatch.style.background = THEME_SWATCHES[currentThemeMode];
+        document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+          const active = btn.dataset.themeOpt === currentThemeMode;
+          btn.setAttribute('aria-selected', String(active));
+          const chk = btn.querySelector('.theme-check');
+          if (chk) chk.classList.toggle('hidden', !active);
+        });
+      }
+
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeMenu = document.getElementById('theme-menu');
+
+      themeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const isOpen = !themeMenu.classList.contains('hidden');
+        closeAllDropdowns();
+        if (!isOpen) {
+          themeMenu.classList.remove('hidden');
+          themeBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentThemeMode = btn.dataset.themeOpt;
+          try { localStorage.setItem('fulfillment_theme_mode', currentThemeMode); } catch (e) {}
+          themeMenu.classList.add('hidden');
+          themeBtn.setAttribute('aria-expanded', 'false');
+          applyTheme();
+          renderAll();
+        });
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#theme-selector')) {
+          themeMenu.classList.add('hidden');
+          themeBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (currentThemeMode === 'auto') { applyTheme(); renderAll(); }
+        });
+      }
+      applyTheme();
+
+      // =========================================================================
+      // 6. 多选下拉初始化
+      // =========================================================================
+      const MULTI_CONFIGS = {
+        suppliers: SUPPLIERS.map(s => ({ value: s, label: s })),
+        stages: STAGES.map(s => ({ value: s, label: s })),
+        risks: [
+          { value: 'IN_TRANSIT', label: '履约中（全部在途）' },
+          { value: 'overdue', label: '已超期' },
+          { value: 'arrivedLate', label: '到货超期' },
+          { value: 'warn', label: '预警' },
+          { value: 'ok', label: '正常' },
+          { value: 'doneLate', label: '曾超期完成' },
+          { value: 'doneOk', label: '已按时完成' }
+        ],
+        reasons: Object.keys(DELAY_REASONS).map(r => ({ value: r, label: r }))
+      };
+
+      function closeAllDropdowns() {
+        document.querySelectorAll('[data-multiselect]').forEach(wrap => {
+          wrap.querySelector('.ms-menu').classList.add('hidden');
+          wrap.querySelector('.ms-trigger').setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function syncMultiselectLabels() {
+        document.querySelectorAll('[data-multiselect]').forEach(wrap => {
+          const key = wrap.dataset.multiselect;
+          const set = state[key];
+          const labelEl = wrap.querySelector('.ms-label');
+          labelEl.textContent = set.size === 0 ? '全部' : `已选 ${set.size} 项`;
+          wrap.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = set.has(cb.value);
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-multiselect]').forEach(wrap => {
+        const key = wrap.dataset.multiselect;
+        const trigger = wrap.querySelector('.ms-trigger');
+        const menu = wrap.querySelector('.ms-menu');
+        const opts = MULTI_CONFIGS[key];
+
+        menu.innerHTML = opts.map(o => `
+          <label class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+            <input type="checkbox" value="${o.value}" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary focus:ring-0">
+            <span class="truncate">${o.label}</span>
+          </label>
+        `).join('');
+
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          const isOpen = !menu.classList.contains('hidden');
+          closeAllDropdowns();
+          if (!isOpen) {
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        menu.addEventListener('change', e => {
+          if (e.target.type === 'checkbox') {
+            if (e.target.checked) state[key].add(e.target.value);
+            else state[key].delete(e.target.value);
+            syncMultiselectLabels();
+            renderAll();
+          }
+        });
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('[data-multiselect]')) closeAllDropdowns();
+      });
+
+      // =========================================================================
+      // 7. 筛选逻辑
+      // =========================================================================
+      function getFilteredOrders() {
+        const kw = state.keyword.trim().toLowerCase();
+        const qDays = state.quickRange === 'all' ? null : Number(state.quickRange);
+        const qStart = qDays ? addDays(TODAY, -(qDays - 1)) : null;
+        const cStart = parseDateInput(state.startDate);
+        const cEnd = parseDateInput(state.endDate);
+
+        const odMin = state.overdueMin !== '' ? Number(state.overdueMin) : null;
+        const odMax = state.overdueMax !== '' ? Number(state.overdueMax) : null;
+        const rmMin = state.remainMin !== '' ? Number(state.remainMin) : null;
+        const rmMax = state.remainMax !== '' ? Number(state.remainMax) : null;
+        const dwMin = state.dwellMin !== '' ? Number(state.dwellMin) : null;
+        const amMin = state.amountMin !== '' ? Number(state.amountMin) : null;
+        const amMax = state.amountMax !== '' ? Number(state.amountMax) : null;
+
+        return ORDERS.filter(o => {
+          const d = o[state.dateField];
+          if (qStart && (!d || d < qStart || d > TODAY)) return false;
+          if (cStart && (!d || d < cStart)) return false;
+          if (cEnd && (!d || d > cEnd)) return false;
+
+          if (state.suppliers.size && !state.suppliers.has(o.supplier)) return false;
+          if (state.stages.size && !state.stages.has(o._cls.currentStage)) return false;
+
+          if (state.risks.size) {
+            const matchInTransit = state.risks.has('IN_TRANSIT') && !o._cls.isCompleted;
+            const matchSpecific = state.risks.has(o._cls.risk);
+            if (!matchInTransit && !matchSpecific) return false;
+          }
+
+          if (state.reasons.size && (!o.delayReason || !state.reasons.has(o.delayReason))) return false;
+
+          if (kw) {
+            const hay = `${o.orderId} ${o.supplier} ${o.item}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+
+          if (odMin !== null && o._cls.overdueDays < odMin) return false;
+          if (odMax !== null && o._cls.overdueDays > odMax) return false;
+          if (rmMin !== null && o._cls.remainDays < rmMin) return false;
+          if (rmMax !== null && o._cls.remainDays > rmMax) return false;
+          if (dwMin !== null && (o._cls.dwellDays === null || o._cls.dwellDays < dwMin)) return false;
+          if (amMin !== null && o.amount < amMin) return false;
+          if (amMax !== null && o.amount > amMax) return false;
+
+          return true;
+        });
+      }
+
+      // =========================================================================
+      // 8. 渲染辅助（徽章、迷你趋势线、Nice Number）
+      // =========================================================================
+      function renderRiskBadge(risk) {
+        const m = RISK_META[risk];
+        return `<span data-component-id="badge-${m.variant}" data-component-type="badge" data-component-variant="${m.variant}" role="status" class="badge-risk inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-sm ${m.cls}">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${m.icon}</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">${m.label}</span>
+        </span>`;
+      }
+
+      function buildSparklineSVG(values, strokeClass) {
+        const w = 88, h = 24, pad = 2;
+        const max = Math.max(...values, 1);
+        const min = Math.min(...values, 0);
+        const span = Math.max(max - min, 1);
+        const pts = values.map((v, i) => {
+          const x = pad + (i / Math.max(values.length - 1, 1)) * (w - pad * 2);
+          const y = h - pad - ((v - min) / span) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="shrink-0 overflow-visible" aria-hidden="true">
+          <polyline fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${pts}" class="${strokeClass}" />
+        </svg>`;
+      }
+
+      function niceMax(val) {
+        if (val <= 5) return 5;
+        const pow = Math.pow(10, Math.floor(Math.log10(val)));
+        const norm = val / pow;
+        let nice = 10;
+        if (norm <= 1.5) nice = 1.5;
+        else if (norm <= 2) nice = 2;
+        else if (norm <= 3) nice = 3;
+        else if (norm <= 5) nice = 5;
+        else if (norm <= 8) nice = 8;
+        return Math.ceil(nice * pow);
+      }
+
+      // =========================================================================
+      // 9. 渲染 KPI 行
+      // =========================================================================
+      function renderKPIs(filtered) {
+        const inTransit = filtered.filter(o => !o._cls.isCompleted);
+        const overdueOrders = filtered.filter(o => o._cls.isInTransitOverdue);
+        const warnOrders = filtered.filter(o => o._cls.risk === 'warn');
+        const warnDueSoon = warnOrders.filter(o => ['备货中', '待发货'].includes(o._cls.currentStage) && o._cls.remainDays <= 2);
+        const completed = filtered.filter(o => o._cls.isCompleted);
+        const doneOk = completed.filter(o => o._cls.risk === 'doneOk');
+        const doneLate = completed.filter(o => o._cls.risk === 'doneLate');
+
+        const overdueRate = inTransit.length ? ((overdueOrders.length / inTransit.length) * 100).toFixed(1) : '0.0';
+        const avgOverdue = overdueOrders.length ? (overdueOrders.reduce((s, o) => s + o._cls.overdueDays, 0) / overdueOrders.length).toFixed(1) : '0.0';
+        const maxOverdue = overdueOrders.length ? Math.max(...overdueOrders.map(o => o._cls.overdueDays)) : 0;
+
+        // 12周迷你趋势线 & 较7天前增减
+        const weeksOverdue = [];
+        const weeksInTransit = [];
+        for (let w = 11; w >= 0; w--) {
+          const dt = addDays(TODAY, -w * 7);
+          weeksOverdue.push(filtered.filter(o => isOverdueAtDate(o, dt)).length);
+          weeksInTransit.push(filtered.filter(o => o.acceptDate <= dt && (!o.completedTs || o.completedTs > dt)).length);
+        }
+        const dt7 = addDays(TODAY, -7);
+        const overdue7 = filtered.filter(o => isOverdueAtDate(o, dt7)).length;
+        const overdueDelta = overdueOrders.length - overdue7;
+        const inTransit7 = filtered.filter(o => o.acceptDate <= dt7 && (!o.completedTs || o.completedTs > dt7)).length;
+        const inTransitDelta = inTransit.length - inTransit7;
+
+        const onTimeRateNum = completed.length ? (doneOk.length / completed.length) * 100 : null;
+        const onTimeRateStr = onTimeRateNum !== null ? `${onTimeRateNum.toFixed(1)}%` : '—';
+        let onTimeBadgeCls = 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        if (onTimeRateNum !== null) {
+          onTimeBadgeCls = onTimeRateNum >= 95
+            ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'
+            : onTimeRateNum >= 90
+              ? 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container'
+              : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container';
+        }
+
+        const avgCycleAll = completed.length ? (completed.reduce((s, o) => s + o._cls.cycleDays, 0) / completed.length).toFixed(1) : '—';
+        const avgCycleOk = doneOk.length ? (doneOk.reduce((s, o) => s + o._cls.cycleDays, 0) / doneOk.length).toFixed(1) : '—';
+        const avgCycleLate = doneLate.length ? (doneLate.reduce((s, o) => s + o._cls.cycleDays, 0) / doneLate.length).toFixed(1) : '—';
+
+        // 当前最大卡点
+        let bottleneck = '无';
+        let bottleneckLate = 0, bottleneckWarn = 0;
+        IN_TRANSIT_STAGES.forEach(st => {
+          const stOrders = inTransit.filter(o => o._cls.currentStage === st);
+          const l = stOrders.filter(o => o._cls.isInTransitOverdue).length;
+          const w = stOrders.filter(o => o._cls.risk === 'warn').length;
+          if (l > bottleneckLate || (l === bottleneckLate && l > 0 && w > bottleneckWarn)) {
+            bottleneck = st; bottleneckLate = l; bottleneckWarn = w;
+          }
+        });
+
+        const odDeltaCls = overdueDelta > 0
+          ? 'text-light-error dark:text-dark-error'
+          : overdueDelta < 0
+            ? 'text-light-success dark:text-dark-success'
+            : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        const odDeltaStr = `${overdueDelta > 0 ? '+' : ''}${overdueDelta} 较7天前`;
+        const itDeltaStr = `${inTransitDelta > 0 ? '+' : ''}${inTransitDelta} 较7天前`;
+
+        document.getElementById('kpi-row').innerHTML = `
+          <!-- 主卡：超期订单（双倍宽） -->
+          <article data-component-id="card-metric-primary" data-component-type="card" data-component-variant="elevated" class="sm:col-span-2 lg:col-span-2 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">超期订单（在途）</h3>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm tabular-nums whitespace-nowrap">超期率 ${overdueRate}%</span>
+            </header>
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-error dark:text-dark-error tabular-nums">${overdueOrders.length}</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md ${odDeltaCls} tabular-nums whitespace-nowrap">${odDeltaStr}</span>
+              </div>
+              ${buildSparklineSVG(weeksOverdue, 'text-light-error dark:text-dark-error')}
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">平均超期 ${avgOverdue} 天 · 最长 ${maxOverdue} 天</p>
+          </article>
+
+          <!-- 风险预警订单 -->
+          <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">风险预警订单</h3>
+              <span class="material-symbols-outlined text-[16px] text-light-warning dark:text-dark-warning" aria-hidden="true">warning</span>
+            </header>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${warnOrders.length}</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">临期 ≤ 2 天：${warnDueSoon.length} 单</p>
+          </article>
+
+          <!-- 履约中订单 -->
+          <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">履约中订单</h3>
+              <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">local_shipping</span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${inTransit.length}</span>
+              ${buildSparklineSVG(weeksInTransit, 'text-light-primary dark:text-dark-primary')}
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">${itDeltaStr}</p>
+          </article>
+
+          <!-- 已完成订单 -->
+          <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">已完成订单</h3>
+              <span class="material-symbols-outlined text-[16px] text-light-success dark:text-dark-success" aria-hidden="true">task_alt</span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${completed.length}</span>
+              <span class="px-gutter-sm py-0.5 rounded-sm font-label text-label-sm tabular-nums whitespace-nowrap ${onTimeBadgeCls}">按时 ${onTimeRateStr}</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">按时 ${doneOk.length} · 超期 ${doneLate.length}</p>
+          </article>
+
+          <!-- 平均履约周期 -->
+          <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">平均履约周期</h3>
+              <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline" aria-hidden="true">timelapse</span>
+            </header>
+            <div class="flex items-center gap-1">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${avgCycleAll}</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">天</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">按时 ${avgCycleOk}天 / 超期 ${avgCycleLate}天</p>
+          </article>
+
+          <!-- 主要履约瓶颈 -->
+          <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">主要履约瓶颈</h3>
+              <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">front_hand</span>
+            </header>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">${bottleneck}</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums text-balance">${bottleneck === '无' ? '在途链路无阻塞瓶颈' : `误期 ${bottleneckLate} 单 · 预警 ${bottleneckWarn} 单`}</p>
+          </article>
+        `;
+      }
+
+      // =========================================================================
+      // 10. 渲染履约链路 · 各环节订单分布
+      // =========================================================================
+      function renderPipeline(filtered) {
+        const container = document.getElementById('pipeline-body');
+        const completedAll = filtered.filter(o => o._cls.isCompleted);
+        const avgCycle = completedAll.length ? (completedAll.reduce((s, o) => s + o._cls.cycleDays, 0) / completedAll.length).toFixed(1) : '—';
+
+        const rows = STAGES.map(stage => {
+          const list = filtered.filter(o => o._cls.currentStage === stage);
+          const late = list.filter(o => o._cls.isLate).length;
+          const ok = list.length - late;
+          const avgText = stage === '已完成' ? `履约均值 ${avgCycle} 天` : `滞留均值 ${STAGE_AVG[stage]} 天`;
+          return { stage, total: list.length, ok, late, avgText };
+        });
+
+        if (state.viewTable.pipeline) {
+          container.innerHTML = `
+            <div class="overflow-x-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
+              <table class="w-full border-collapse text-left">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md">环节</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md">订单数</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md">未误期</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md">其中超期/误期</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-md">历史均值</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  ${rows.map(r => `
+                    <tr>
+                      <td class="px-gutter-md py-gutter-sm font-body text-body-sm">${r.stage}</td>
+                      <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">${r.total}</td>
+                      <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">${r.ok}</td>
+                      <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-error dark:text-dark-error tabular-nums">${r.late}</td>
+                      <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${r.avgText}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`;
+          return;
+        }
+
+        const maxTotal = Math.max(...rows.map(r => r.total), 1);
+        container.innerHTML = `<div class="flex flex-col gap-gutter-sm">
+          ${rows.map(r => {
+            const isSelected = state.stages.has(r.stage);
+            const okPct = (r.ok / maxTotal) * 100;
+            const latePct = (r.late / maxTotal) * 100;
+            const ringCls = isSelected
+              ? 'border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container'
+              : 'border-transparent hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container';
+            return `
+              <div role="button" tabindex="0" data-stage-filter="${r.stage}" aria-pressed="${isSelected}" title="${r.stage}：未误期 ${r.ok} 单 / 误期 ${r.late} 单 / ${r.avgText}"
+                class="pipeline-row grid grid-cols-12 items-center gap-gutter-md px-gutter-sm py-1.5 rounded border ${ringCls} cursor-pointer transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary">
+                <div class="col-span-4 sm:col-span-3 flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${r.stage}</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${r.avgText}</span>
+                </div>
+                <div class="col-span-7 sm:col-span-8 flex items-center h-7 bg-light-surface-container dark:bg-dark-surface-container-high rounded-sm overflow-hidden">
+                  ${r.ok > 0 ? `<div style="width:${okPct}%" class="bar-segment h-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-end pr-1.5 font-mono text-mono-sm tabular-nums">${okPct > 6 ? r.ok : ''}</div>` : ''}
+                  ${r.late > 0 ? `<div style="width:${latePct}%" class="bar-segment h-full bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error flex items-center justify-end pr-1.5 font-mono text-mono-sm tabular-nums">${latePct > 6 ? r.late : ''}</div>` : ''}
+                </div>
+                <div class="col-span-1 text-right font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${r.total}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>`;
+
+        container.querySelectorAll('.pipeline-row').forEach(el => {
+          const toggle = () => {
+            const st = el.dataset.stageFilter;
+            if (state.stages.has(st)) state.stages.delete(st);
+            else { state.stages.clear(); state.stages.add(st); }
+            syncMultiselectLabels();
+            renderAll();
+          };
+          el.addEventListener('click', toggle);
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 11. 三联分析卡
+      // =========================================================================
+      function renderBuckets(filtered) {
+        const el = document.getElementById('buckets-body');
+        const overdueList = filtered.filter(o => o._cls.isInTransitOverdue);
+        const defs = [
+          { label: '1–3 天', min: 1, max: 3, cls: 'bg-light-inverse-primary dark:bg-dark-surface-container-highest' },
+          { label: '4–7 天', min: 4, max: 7, cls: 'bg-light-primary-container dark:bg-dark-primary-container' },
+          { label: '8–15 天', min: 8, max: 15, cls: 'bg-light-primary dark:bg-dark-primary' },
+          { label: '>15 天', min: 16, max: Infinity, cls: 'bg-light-error dark:bg-dark-error' }
+        ];
+        const counts = defs.map(d => ({
+          ...d,
+          count: overdueList.filter(o => o._cls.overdueDays >= d.min && o._cls.overdueDays <= d.max).length
+        }));
+
+        if (!overdueList.length) {
+          el.innerHTML = `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center py-gutter-xl">当前切片无进行中超期订单</p>`;
+          return;
+        }
+
+        if (state.viewTable.buckets) {
+          el.innerHTML = `<table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-light-outline-variant dark:border-dark-outline-variant"><th class="py-1.5 font-label text-label-md">超期时长</th><th class="py-1.5 font-label text-label-md text-right">订单数</th></tr></thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              ${counts.map(c => `<tr><td class="py-1.5 font-body text-body-sm">${c.label}</td><td class="py-1.5 font-mono text-mono-sm text-right tabular-nums">${c.count}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+          return;
+        }
+
+        const maxC = Math.max(...counts.map(c => c.count), 1);
+        el.innerHTML = `<div class="flex flex-col gap-gutter-md">
+          ${counts.map(c => `
+            <div class="grid grid-cols-12 items-center gap-gutter-sm">
+              <span class="col-span-3 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${c.label}</span>
+              <div class="col-span-7 h-5 bg-light-surface-container dark:bg-dark-surface-container-high rounded-sm overflow-hidden">
+                <div style="width:${(c.count / maxC) * 100}%" class="h-full ${c.cls} rounded-sm"></div>
+              </div>
+              <span class="col-span-2 text-right font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${c.count}</span>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      function renderReasons(filtered) {
+        const el = document.getElementById('reasons-body');
+        const lateList = filtered.filter(o => o._cls.isLate);
+        if (!lateList.length) {
+          el.innerHTML = `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center py-gutter-xl">当前切片无误期订单</p>`;
+          return;
+        }
+
+        const map = {};
+        Object.keys(DELAY_REASONS).forEach(r => { map[r] = 0; });
+        lateList.forEach(o => { if (o.delayReason) map[o.delayReason] = (map[o.delayReason] || 0) + 1; });
+        const rows = Object.entries(map).map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count);
+
+        if (state.viewTable.reasons) {
+          el.innerHTML = `<table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-light-outline-variant dark:border-dark-outline-variant"><th class="py-1.5 font-label text-label-md">延迟原因</th><th class="py-1.5 font-label text-label-md text-right">误期单数</th></tr></thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              ${rows.map(r => `<tr><td class="py-1.5 font-body text-body-sm">${r.reason}</td><td class="py-1.5 font-mono text-mono-sm text-right tabular-nums">${r.count}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+          return;
+        }
+
+        const maxR = Math.max(...rows.map(r => r.count), 1);
+        el.innerHTML = `<div class="flex flex-col gap-gutter-sm">
+          ${rows.map(r => `
+            <div class="grid grid-cols-12 items-center gap-gutter-sm">
+              <span class="col-span-5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate" title="${r.reason}">${r.reason}</span>
+              <div class="col-span-5 h-4 bg-light-surface-container dark:bg-dark-surface-container-high rounded-sm overflow-hidden">
+                <div style="width:${(r.count / maxR) * 100}%" class="h-full bg-light-secondary dark:bg-dark-secondary rounded-sm"></div>
+              </div>
+              <span class="col-span-2 text-right font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${r.count}</span>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      function renderSuppliers(filtered) {
+        const el = document.getElementById('suppliers-body');
+        const rows = SUPPLIERS.map(s => {
+          const list = filtered.filter(o => o.supplier === s);
+          const done = list.filter(o => o._cls.isCompleted);
+          const ok = done.filter(o => o._cls.risk === 'doneOk').length;
+          const inTransitLate = list.filter(o => o._cls.isInTransitOverdue).length;
+          const rate = done.length ? (ok / done.length) * 100 : null;
+          return { supplier: s, n: done.length, rate, inTransitLate };
+        }).sort((a, b) => {
+          if (a.rate === null && b.rate === null) return 0;
+          if (a.rate === null) return 1;
+          if (b.rate === null) return -1;
+          return a.rate - b.rate;
+        });
+
+        if (state.viewTable.suppliers) {
+          el.innerHTML = `<div class="max-h-[240px] overflow-y-auto"><table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-light-outline-variant dark:border-dark-outline-variant"><th class="py-1.5 font-label text-label-md">供应商</th><th class="py-1.5 font-label text-label-md text-right">按时率</th><th class="py-1.5 font-label text-label-md text-right">在途误期</th></tr></thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              ${rows.map(r => `<tr><td class="py-1.5 font-body text-body-sm">${r.supplier}</td><td class="py-1.5 font-mono text-mono-sm text-right tabular-nums">${r.rate !== null ? r.rate.toFixed(0) + '%' : '样本不足'} (n=${r.n})</td><td class="py-1.5 font-mono text-mono-sm text-right tabular-nums">${r.inTransitLate}</td></tr>`).join('')}
+            </tbody>
+          </table></div>`;
+          return;
+        }
+
+        el.innerHTML = `<div class="flex flex-col gap-1.5 max-h-[250px] overflow-y-auto pr-1">
+          ${rows.map(r => {
+            const isSel = state.suppliers.has(r.supplier);
+            const barCls = r.rate === null
+              ? 'bg-light-outline-variant dark:bg-dark-outline-variant'
+              : r.rate >= 95
+                ? 'bg-light-success dark:bg-dark-success'
+                : r.rate >= 90
+                  ? 'bg-light-warning dark:bg-dark-warning'
+                  : 'bg-light-error dark:bg-dark-error';
+            const rowCls = isSel
+              ? 'border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container'
+              : 'border-transparent hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container';
+            const statText = r.rate !== null ? `${r.rate.toFixed(0)}% (n=${r.n})` : `样本不足 n=0`;
+            return `
+              <div role="button" tabindex="0" data-sup-filter="${r.supplier}" aria-pressed="${isSel}"
+                class="sup-row grid grid-cols-12 items-center gap-gutter-xs px-1.5 py-1 rounded border ${rowCls} cursor-pointer transition-colors duration-state-change">
+                <span class="col-span-4 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate" title="${r.supplier}">${r.supplier}</span>
+                <div class="col-span-3 h-3 bg-light-surface-container dark:bg-dark-surface-container-high rounded-sm overflow-hidden">
+                  <div style="width:${r.rate !== null ? r.rate : 0}%" class="h-full ${barCls} rounded-sm"></div>
+                </div>
+                <span class="col-span-5 text-right font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">${statText} · 误${r.inTransitLate}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>`;
+
+        el.querySelectorAll('.sup-row').forEach(row => {
+          const toggle = () => {
+            const s = row.dataset.supFilter;
+            if (state.suppliers.has(s)) state.suppliers.delete(s);
+            else { state.suppliers.clear(); state.suppliers.add(s); }
+            syncMultiselectLabels();
+            renderAll();
+          };
+          row.addEventListener('click', toggle);
+          row.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 12. 超期订单数趋势图（日/周自适应 + 十字线 + 键盘左右方向键）
+      // =========================================================================
+      let trendActiveIdx = null;
+      function renderTrend(filtered) {
+        const container = document.getElementById('trend-body');
+        const titleEl = document.getElementById('trend-title');
+        const useDaily = state.quickRange === '7' || state.quickRange === '30' || state.quickRange === '90';
+        const points = [];
+
+        if (useDaily) {
+          const days = state.quickRange === '7' ? 7 : state.quickRange === '30' ? 30 : 90;
+          titleEl.textContent = `超期订单数趋势（按日 · 近${days}天）`;
+          for (let i = days - 1; i >= 0; i--) {
+            const dt = addDays(TODAY, -i);
+            points.push({ label: fmtDate(dt).slice(5), fullDate: fmtDate(dt), count: filtered.filter(o => isOverdueAtDate(o, dt)).length });
+          }
+        } else {
+          titleEl.textContent = '超期订单数趋势（按周 · 近26周）';
+          for (let w = 25; w >= 0; w--) {
+            const dt = addDays(TODAY, -w * 7);
+            points.push({ label: fmtDate(dt).slice(5), fullDate: fmtDate(dt), count: filtered.filter(o => isOverdueAtDate(o, dt)).length });
+          }
+        }
+
+        if (state.viewTable.trend) {
+          container.innerHTML = `<div class="max-h-[260px] overflow-y-auto border border-light-outline-variant dark:border-dark-outline-variant rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <tr><th class="px-gutter-md py-gutter-sm font-label text-label-md">日期</th><th class="px-gutter-md py-gutter-sm font-label text-label-md text-right">仍处超期订单数</th></tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                ${points.slice().reverse().map(p => `<tr><td class="px-gutter-md py-1.5 font-mono text-mono-sm tabular-nums">${p.fullDate}</td><td class="px-gutter-md py-1.5 font-mono text-mono-sm text-right tabular-nums">${p.count}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+          return;
+        }
+
+        const w = Math.max(container.clientWidth || 960, 480);
+        const h = 220;
+        const padL = 40, padR = 44, padT = 20, padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = niceMax(Math.max(...points.map(p => p.count), 1));
+        const showDots = points.length <= 31;
+
+        const coords = points.map((p, i) => {
+          const x = padL + (i / Math.max(points.length - 1, 1)) * plotW;
+          const y = padT + plotH - (p.count / maxVal) * plotH;
+          return { x, y, ...p };
+        });
+
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+        const yTicks = [0, 0.25, 0.5, 0.75, 1].map(t => Math.round(t * maxVal));
+        const xStep = Math.max(1, Math.floor(points.length / 6));
+        const last = coords[coords.length - 1];
+
+        container.innerHTML = `
+          <div tabindex="0" id="trend-chart-wrap" aria-label="超期订单数趋势图，使用左右方向键逐点查看" class="relative outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded">
+            <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" class="overflow-visible select-none">
+              <defs>
+                <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.01"/>
+                </linearGradient>
+              </defs>
+              ${yTicks.map(v => {
+                const y = padT + plotH - (v / maxVal) * plotH;
+                return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3,3" class="text-light-outline dark:text-dark-outline"/>
+                        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" class="fill-light-outline dark:fill-dark-outline font-mono text-[11px]">${v}</text>`;
+              }).join('')}
+              ${coords.filter((_, i) => i % xStep === 0 || i === coords.length - 1).map(c =>
+                `<text x="${c.x}" y="${h - 6}" text-anchor="middle" class="fill-light-outline dark:fill-dark-outline font-mono text-[11px]">${c.label}</text>`
+              ).join('')}
+              <path d="${areaPath}" fill="url(#trendGrad)" class="text-light-error dark:text-dark-error"/>
+              <path d="${linePath}" fill="none" stroke="currentColor" stroke-width="2" class="text-light-error dark:text-dark-error"/>
+              ${showDots ? coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3" class="fill-light-error dark:fill-dark-error"/>`).join('') : ''}
+              <text x="${last.x + 8}" y="${last.y + 4}" class="fill-light-error dark:fill-dark-error font-mono text-[12px] font-semibold">${last.count}</text>
+              <line id="trend-crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="currentColor" stroke-width="1" stroke-dasharray="3,3" class="hidden text-light-primary dark:text-dark-primary"/>
+              <circle id="trend-active-dot" cx="0" cy="0" r="4.5" class="hidden fill-light-primary dark:fill-dark-primary stroke-light-surface dark:stroke-dark-surface" stroke-width="2"/>
+            </svg>
+            <div id="trend-tooltip" class="hidden pointer-events-none absolute top-2 px-gutter-sm py-1 rounded bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface font-mono text-mono-sm shadow-md tabular-nums"></div>
+          </div>
+        `;
+
+        const wrap = document.getElementById('trend-chart-wrap');
+        const crosshair = document.getElementById('trend-crosshair');
+        const activeDot = document.getElementById('trend-active-dot');
+        const tooltip = document.getElementById('trend-tooltip');
+
+        function showPoint(idx) {
+          if (idx < 0 || idx >= coords.length) return;
+          trendActiveIdx = idx;
+          const pt = coords[idx];
+          crosshair.setAttribute('x1', pt.x);
+          crosshair.setAttribute('x2', pt.x);
+          crosshair.classList.remove('hidden');
+          activeDot.setAttribute('cx', pt.x);
+          activeDot.setAttribute('cy', pt.y);
+          activeDot.classList.remove('hidden');
+          tooltip.textContent = `${pt.fullDate}：${pt.count} 单`;
+          tooltip.style.left = `${Math.min(Math.max(pt.x - 50, 8), w - 140)}px`;
+          tooltip.classList.remove('hidden');
+        }
+
+        wrap.addEventListener('mousemove', e => {
+          const rect = wrap.getBoundingClientRect();
+          const mx = ((e.clientX - rect.left) / rect.width) * w;
+          let best = 0, bestDist = Infinity;
+          coords.forEach((c, i) => {
+            const d = Math.abs(c.x - mx);
+            if (d < bestDist) { bestDist = d; best = i; }
+          });
+          showPoint(best);
+        });
+
+        wrap.addEventListener('mouseleave', () => {
+          crosshair.classList.add('hidden');
+          activeDot.classList.add('hidden');
+          tooltip.classList.add('hidden');
+        });
+
+        wrap.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            showPoint(trendActiveIdx === null ? coords.length - 1 : Math.max(0, trendActiveIdx - 1));
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            showPoint(trendActiveIdx === null ? 0 : Math.min(coords.length - 1, trendActiveIdx + 1));
+          }
+        });
+      }
+
+      // =========================================================================
+      // 13. 订单履约明细表（12列，全列排序，点击打开详情弹窗）
+      // =========================================================================
+      const COLUMNS = [
+        { key: 'orderId', label: '订单号', type: 'text' },
+        { key: 'supplier', label: '供应商', type: 'text' },
+        { key: 'item', label: '商品', type: 'text' },
+        { key: 'amount', label: '金额', type: 'num' },
+        { key: 'orderDate', label: '下单日', type: 'date' },
+        { key: 'acceptDate', label: '接单日', type: 'date' },
+        { key: 'plannedArrivalDate', label: '计划到货', type: 'date' },
+        { key: 'overdueDays', label: '超期/剩余', type: 'num' },
+        { key: 'currentStage', label: '当前环节', type: 'text' },
+        { key: 'dwellDays', label: '环节滞留', type: 'num' },
+        { key: 'risk', label: '风险', type: 'text' },
+        { key: 'delayReason', label: '延迟原因', type: 'text' }
+      ];
+
+      function getSortValue(o, key) {
+        switch (key) {
+          case 'orderId': return o.orderId;
+          case 'supplier': return o.supplier;
+          case 'item': return o.item;
+          case 'amount': return o.amount;
+          case 'orderDate': return o.orderDate.getTime();
+          case 'acceptDate': return o.acceptDate.getTime();
+          case 'plannedArrivalDate': return o.plannedArrivalDate.getTime();
+          case 'overdueDays': return o._cls.isLate ? o._cls.overdueDays : -o._cls.remainDays;
+          case 'currentStage': return STAGES.indexOf(o._cls.currentStage);
+          case 'dwellDays': return o._cls.dwellDays === null ? -1 : o._cls.dwellDays;
+          case 'risk': return o._cls.risk;
+          case 'delayReason': return o.delayReason || '';
+          default: return 0;
+        }
+      }
+
+      function renderTable(filtered) {
+        const thead = document.getElementById('orders-thead');
+        const tbody = document.getElementById('orders-tbody');
+        document.getElementById('table-summary').textContent = `当前筛选命中 ${filtered.length} 单（点击列头排序，点击任意行查看履约时间轴）`;
+
+        thead.innerHTML = `<tr>
+          ${COLUMNS.map(col => {
+            const isActive = state.sortKey === col.key;
+            const ariaSort = isActive ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+            const arrow = isActive ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+            const txtCls = isActive ? 'text-light-primary dark:text-dark-primary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+            return `<th scope="col" aria-sort="${ariaSort}" class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+              <button type="button" data-sort-key="${col.key}" data-sort-type="${col.type}" class="sort-btn inline-flex items-center gap-1 font-label text-label-md ${txtCls} hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+                <span>${col.label}${arrow}</span>
+              </button>
+            </th>`;
+          }).join('')}
+        </tr>`;
+
+        thead.querySelectorAll('.sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.sortKey;
+            const t = btn.dataset.sortType;
+            if (state.sortKey === k) {
+              state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.sortKey = k;
+              state.sortDir = t === 'text' ? 'asc' : 'desc';
+            }
+            renderTable(filtered);
+          });
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="12" class="px-gutter-md py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">当前筛选无订单</td></tr>`;
+          return;
+        }
+
+        const sorted = filtered.slice().sort((a, b) => {
+          const va = getSortValue(a, state.sortKey);
+          const vb = getSortValue(b, state.sortKey);
+          const cmp = typeof va === 'string' ? va.localeCompare(vb, 'zh-CN') : va - vb;
+          return state.sortDir === 'asc' ? cmp : -cmp;
+        });
+
+        tbody.innerHTML = sorted.map(o => {
+          let dueCell = '';
+          if (o._cls.isInTransitOverdue) {
+            dueCell = `<span class="font-mono text-mono-sm text-light-error dark:text-dark-error font-semibold tabular-nums">+${o._cls.overdueDays} 天</span>`;
+          } else if (o._cls.risk === 'doneLate') {
+            dueCell = `<span class="font-mono text-mono-sm text-light-warning dark:text-dark-warning tabular-nums">晚 ${o._cls.overdueDays} 天</span>`;
+          } else if (o._cls.isCompleted) {
+            dueCell = `<span class="font-mono text-mono-sm text-light-success dark:text-dark-success tabular-nums">按时</span>`;
+          } else {
+            dueCell = `<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">剩 ${o._cls.remainDays} 天</span>`;
+          }
+
+          const dwellText = o._cls.dwellDays === null ? '—' : (o._cls.dwellDays === 0 ? '今日' : `${o._cls.dwellDays} 天`);
+
+          return `<tr tabindex="0" data-order-id="${o.orderId}" class="order-row hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">${o.orderId}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">${o.supplier}</td>
+            <td class="px-gutter-sm py-gutter-xs max-w-[180px] truncate font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" title="${o.item}">${o.item}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${fmtRMB(o.amount)}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${fmtDate(o.orderDate)}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${fmtDate(o.acceptDate)}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${fmtDate(o.plannedArrivalDate)}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">${dueCell}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">${o._cls.currentStage}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${dwellText}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">${renderRiskBadge(o._cls.risk)}</td>
+            <td class="px-gutter-sm py-gutter-xs whitespace-nowrap font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${o.delayReason || '—'}</td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('.order-row').forEach(row => {
+          row.addEventListener('click', () => openOrderModal(row.dataset.orderId, row));
+          row.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOrderModal(row.dataset.orderId, row); }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 14. 订单履约详情弹窗
+      // =========================================================================
+      const dialog = document.getElementById('order-detail-dialog');
+      let lastTriggerEl = null;
+
+      function openOrderModal(orderId, triggerEl) {
+        const o = ORDERS.find(x => x.orderId === orderId);
+        if (!o) return;
+        lastTriggerEl = triggerEl || document.activeElement;
+
+        document.getElementById('modal-order-desc').textContent = o.orderId;
+        document.getElementById('modal-order-badge').innerHTML = renderRiskBadge(o._cls.risk);
+
+        // 信息网格
+        const infoItems = [
+          ['供应商', o.supplier],
+          ['商品', o.item],
+          ['订单金额', fmtRMB(o.amount)],
+          ['当前环节', o._cls.currentStage],
+          ['下单日', fmtDate(o.orderDate)],
+          ['接单日', fmtDate(o.acceptDate)],
+          ['计划到货日', fmtDate(o.plannedArrivalDate)],
+          ['实际到货日', fmtDate(o.actualArrivalDate)],
+          ['超期天数', o._cls.isLate ? `+${o._cls.overdueDays} 天` : '未超期'],
+          ['环节滞留', o._cls.dwellDays === null ? '已完成' : `${o._cls.dwellDays} 天（均值 ${STAGE_AVG[o._cls.currentStage]} 天）`],
+          ['延迟原因', o.delayReason || '—']
+        ];
+
+        // 履约时间轴
+        const timelineHtml = o.stageHistory.map((h, idx) => {
+          const isLast = idx === o.stageHistory.length - 1;
+          const nextTs = isLast ? (o._cls.isCompleted ? o.completedTs : TODAY) : o.stageHistory[idx + 1].ts;
+          const dur = Math.max(0, diffDays(nextTs, h.ts));
+          const extra = (!o._cls.isCompleted && isLast)
+            ? `（当前环节，已滞留 ${dur} 天 vs 均值 ${STAGE_AVG[h.stage]} 天）`
+            : `（耗时 ${dur} 天）`;
+          return `<div class="flex items-start gap-gutter-md">
+            <div class="flex flex-col items-center mt-1">
+              <span class="w-2.5 h-2.5 rounded-full ${isLast ? 'bg-light-primary dark:bg-dark-primary' : 'bg-light-outline dark:bg-dark-outline'}"></span>
+              ${!isLast ? '<span class="w-px h-6 bg-light-outline-variant dark:bg-dark-outline-variant"></span>' : ''}
+            </div>
+            <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-xs pb-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${h.stage} <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${extra}</span></span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${fmtDate(h.ts)}</span>
+            </div>
+          </div>`;
+        }).join('');
+
+        const overdueCallout = o._cls.risk === 'overdue'
+          ? `<div class="px-gutter-md py-gutter-xs rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-body-sm">节点标注：计划到货日（${fmtDate(o.plannedArrivalDate)}）已过，已超期 ${o._cls.overdueDays} 天，货尚未到。</div>`
+          : '';
+
+        // 建议动作框
+        let adviceTitle = '状态说明', adviceText = '当前履约节奏正常，按计划推进即可。', adviceCls = 'bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant';
+        if (o._cls.isLate && o.delayReason) {
+          adviceTitle = `延迟原因：${o.delayReason}`;
+          adviceText = `建议动作：${DELAY_REASONS[o.delayReason].action}`;
+          adviceCls = 'bg-light-error-container/50 dark:bg-dark-error-container/40 border-light-error dark:border-dark-error';
+        } else if (o._cls.risk === 'warn') {
+          adviceTitle = '预警跟进提示';
+          adviceText = `订单临近计划到货日或当前环节滞留超过均值（均值 ${STAGE_AVG[o._cls.currentStage]} 天），建议提前向供应商确认进度，防止转为超期。`;
+          adviceCls = 'bg-light-warning-container/60 dark:bg-dark-warning-container/40 border-light-warning dark:border-dark-warning';
+        }
+
+        const cycleSummary = o._cls.isCompleted
+          ? `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 tabular-nums">履约周期总结：下单→完成全程 ${diffDays(o.completedTs, o.orderDate)} 天，接单→实际到货 ${o._cls.cycleDays} 天。</p>`
+          : '';
+
+        document.getElementById('modal-order-body').innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            ${infoItems.map(([k, v]) => `
+              <div class="flex flex-col gap-0.5 p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${k}</span>
+                <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${v}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">履约时间轴</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">计划到货参考：${fmtDate(o.plannedArrivalDate)}</span>
+            </div>
+            <div class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant space-y-1">
+              ${timelineHtml}
+            </div>
+            ${overdueCallout}
+          </div>
+          <div class="p-gutter-md rounded border ${adviceCls}">
+            <h4 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-1">${adviceTitle}</h4>
+            <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">${adviceText}</p>
+            ${cycleSummary}
+          </div>
+        `;
+
+        dialog.showModal();
+      }
+
+      function closeOrderModal() {
+        dialog.close();
+        if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+      }
+
+      document.getElementById('modal-close-x').addEventListener('click', closeOrderModal);
+      document.getElementById('modal-close-btn').addEventListener('click', closeOrderModal);
+      dialog.addEventListener('click', e => { if (e.target === dialog) closeOrderModal(); });
+      dialog.addEventListener('cancel', () => { if (lastTriggerEl) setTimeout(() => lastTriggerEl.focus(), 0); });
+
+      // =========================================================================
+      // 15. 全页渲染与事件绑定
+      // =========================================================================
+      function renderAll() {
+        const filtered = getFilteredOrders();
+        document.getElementById('as-of-date').textContent = fmtDate(TODAY);
+        document.getElementById('header-subtitle').textContent = `以供应商接单后的履约交付进展为主线 · 样本总计 ${ORDERS.length} 单 · 当前命中 ${filtered.length} 单 · 覆盖 ${SUPPLIERS.length} 家供应商`;
+        renderKPIs(filtered);
+        renderPipeline(filtered);
+        renderBuckets(filtered);
+        renderReasons(filtered);
+        renderSuppliers(filtered);
+        renderTrend(filtered);
+        renderTable(filtered);
+      }
+
+      // 防抖绑定
+      function debounce(fn, ms) {
+        let timer;
+        return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+      }
+
+      document.getElementById('filter-date-field').addEventListener('change', e => {
+        state.dateField = e.target.value; renderAll();
+      });
+
+      document.querySelectorAll('.quick-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quickRange = btn.dataset.range;
+          document.querySelectorAll('.quick-range-btn').forEach(b => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'quick-range-btn h-8 px-gutter-sm font-label text-label-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change border-l first:border-l-0 border-light-outline-variant dark:border-dark-outline-variant'
+              : 'quick-range-btn h-8 px-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high border-l first:border-l-0 border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change';
+          });
+          renderAll();
+        });
+      });
+
+      ['filter-start-date', 'filter-end-date'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => {
+          state[id === 'filter-start-date' ? 'startDate' : 'endDate'] = e.target.value;
+          renderAll();
+        });
+      });
+
+      document.getElementById('filter-keyword').addEventListener('input', debounce(e => {
+        state.keyword = e.target.value; renderAll();
+      }, 250));
+
+      const numBindings = [
+        ['filter-overdue-min', 'overdueMin'],
+        ['filter-overdue-max', 'overdueMax'],
+        ['filter-remain-min', 'remainMin'],
+        ['filter-remain-max', 'remainMax'],
+        ['filter-dwell-min', 'dwellMin'],
+        ['filter-amount-min', 'amountMin'],
+        ['filter-amount-max', 'amountMax']
+      ];
+      numBindings.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', debounce(e => {
+          state[key] = e.target.value; renderAll();
+        }, 200));
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.dateField = 'orderDate';
+        state.quickRange = 'all';
+        state.startDate = '';
+        state.endDate = '';
+        state.suppliers.clear();
+        state.stages.clear();
+        state.risks.clear();
+        state.reasons.clear();
+        state.keyword = '';
+        state.overdueMin = ''; state.overdueMax = '';
+        state.remainMin = ''; state.remainMax = '';
+        state.dwellMin = ''; state.amountMin = ''; state.amountMax = '';
+
+        document.getElementById('filter-date-field').value = 'orderDate';
+        document.getElementById('filter-start-date').value = '';
+        document.getElementById('filter-end-date').value = '';
+        document.getElementById('filter-keyword').value = '';
+        numBindings.forEach(([id]) => { document.getElementById(id).value = ''; });
+        document.querySelector('.quick-range-btn[data-range="all"]').click();
+        syncMultiselectLabels();
+        closeAllDropdowns();
+        renderAll();
+      });
+
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.viewToggle;
+          state.viewTable[key] = !state.viewTable[key];
+          btn.setAttribute('aria-pressed', String(state.viewTable[key]));
+          const lbl = btn.querySelector('.toggle-text');
+          lbl.textContent = state.viewTable[key] ? (key === 'pipeline' || key === 'trend' ? '切换图表' : '图表') : (key === 'pipeline' || key === 'trend' ? '切换表格' : '表格');
+          renderAll();
+        });
+      });
+
+      window.addEventListener('resize', debounce(() => {
+        renderTrend(getFilteredOrders());
+      }, 150));
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>
