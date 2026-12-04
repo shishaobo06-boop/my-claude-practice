@@ -46,7 +46,7 @@ node -e "const fs=require('fs'); const p='e:/claude_cangku/001/订单履约跟�
 - `TODAY` 是当前本地日期的零点。所有示例日期都以它为基准生成，因此指标会随打开页面的日期变化。
 - 风险分类集中在 `classifyOrder()` 中，并依赖 `STAGE_AVG`；如果修改业务规则，通常需要同步更新 `classifyOrder()` 和 `validateOrders()`。
 - `activeOverdueAt()` 是历史超期口径的统一计算函数，被 KPI 增减、迷你趋势线和趋势图共用。
-- `state` 保存筛选条件、排序字段/方向、主题以及图/表视图切换状态。筛选状态包括：`preset/dateField/dateStart/dateEnd`、`suppliers/stages/risks/reasons` 多选数组、`overdueMin/overdueMax/remainMin/remainMax/dwellMin/amountMin/amountMax` 数值范围，以及 `search`。大多数交互最终都会调用 `renderAll()`。
+- `state` 保存筛选条件、排序字段/方向、主题以及图/表视图切换状态。筛选状态包括：`preset/dateField/dateStart/dateEnd`、`suppliers/stages/risks/reasons` 多选数组、`overdueMin/overdueMax/remainMin/remainMax/dwellMin/transitMin/amountMin/amountMax` 数值范围，以及 `search`。大多数交互最终都会调用 `renderAll()`。其中 `dwellMin`（环节滞留）和 `transitMin`（在途时长，接单至今的天数）都只作用于在途订单，设置后已完成订单会被排除。
 - 多选筛选由 `buildMs()` 生成 checkbox 下拉；空数组表示“全部”。`syncFilterControls()` 负责把 `state` 回写到日期、数字、多选和搜索控件。
 - 履约链路图和供应商排行的点击筛选通过 `setStageFilter()` / `setSupplierFilter()` 切换多选数组，而不是设置单选值。
 - `lastSlice` 会保留当前筛选结果，用于明细表排序和趋势图 resize 重绘。
