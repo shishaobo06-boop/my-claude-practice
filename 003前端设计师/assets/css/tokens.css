@@ -1,0 +1,117 @@
+/* ==========================================================================
+   tokens.css — 设计令牌（来源：design/DESIGN.md「Fulfillment Command」）
+   明暗双主题通过 <html data-theme="light|dark"> 切换，由 app.js 控制。
+   ========================================================================== */
+
+:root {
+  /* ---- 表面与边框 ---- */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* ---- 文本 ---- */
+  --text: #0b1c30;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* ---- 品牌与交互 ---- */
+  --primary: #1e40af;          /* 深海军蓝：品牌锚点、链接、选中态 */
+  --on-primary: #ffffff;
+  --accent: #2563eb;           /* 钴蓝：主按钮、焦点环、图表主色 */
+  --accent-soft: #eff4ff;      /* 选中行底色 */
+  --focus-ring: 0 0 0 2px rgba(37, 99, 235, 0.35);
+
+  /* ---- 语义风险色（DESIGN.md · Semantic Risk Palette）---- */
+  --risk-danger: #dc2626;      /* 已超期 */
+  --risk-danger-bg: #fef2f2;
+  --risk-orange: #ea580c;      /* 到货超期 */
+  --risk-orange-bg: #fff7ed;
+  --risk-amber: #d97706;       /* 预警 / 曾超期完成 */
+  --risk-amber-bg: #fffbeb;
+  --risk-green: #16a34a;       /* 已按时完成 / 健康 */
+  --risk-green-bg: #f0fdf4;
+  --risk-neutral: #64748b;     /* 正常 / 中性 */
+  --risk-neutral-bg: #f8fafc;
+
+  /* ---- 图表 ---- */
+  --chart-ok: #2563eb;
+  --chart-late: #dc2626;
+  --chart-track: #eef2f7;
+  --bucket-1: #bfdbfe;         /* 超期天数分档：蓝色系由浅入深 */
+  --bucket-2: #60a5fa;
+  --bucket-3: #2563eb;
+  --bucket-4: #1e3a8a;
+
+  /* ---- 字体 ---- */
+  --font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --fs-metric: 28px;
+  --fs-headline-lg: 24px;
+  --fs-headline-md: 18px;
+  --fs-headline-sm: 15px;
+  --fs-body: 13px;
+  --fs-body-sm: 12px;
+  --fs-label: 12px;
+  --fs-label-sm: 11px;
+
+  /* ---- 形状与阴影 ---- */
+  --radius-card: 8px;
+  --radius-ctl: 6px;
+  --radius-badge: 4px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-pop: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* ---- 间距 ---- */
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+
+  --header-h: 0px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #131e30;
+  --surface-subtle: #172335;
+  --surface-muted: #1c2a40;
+  --border: #26364e;
+  --border-strong: #35496a;
+
+  --text: #e4eaf2;
+  --text-secondary: #a8b4c6;
+  --text-muted: #8494ab;
+
+  --primary: #a9c7ff;
+  --on-primary: #0b1c30;
+  --accent: #6d9dff;
+  --accent-soft: #1b2c47;
+  --focus-ring: 0 0 0 2px rgba(109, 157, 255, 0.45);
+
+  --risk-danger: #f87171;
+  --risk-danger-bg: rgba(220, 38, 38, 0.16);
+  --risk-orange: #fb923c;
+  --risk-orange-bg: rgba(234, 88, 12, 0.16);
+  --risk-amber: #fbbf24;
+  --risk-amber-bg: rgba(217, 119, 6, 0.16);
+  --risk-green: #4ade80;
+  --risk-green-bg: rgba(22, 163, 74, 0.16);
+  --risk-neutral: #94a3b8;
+  --risk-neutral-bg: rgba(100, 116, 139, 0.18);
+
+  --chart-ok: #6d9dff;
+  --chart-late: #f87171;
+  --chart-track: #1c2a40;
+  --bucket-1: #33507e;
+  --bucket-2: #3f6ab3;
+  --bucket-3: #5b8def;
+  --bucket-4: #93b8ff;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 4px 14px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}

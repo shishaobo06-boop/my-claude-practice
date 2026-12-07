@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商城交易订单履约执行跟踪看板</title>
+  <meta name="description" content="供应商接单后的履约交付进展 · 超期订单 · 卡点环节跟踪看板">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+  <!-- 登录验证遮罩：验证通过前不渲染任何业务数据（app.js 负责移除） -->
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-gate__box">
+      <span class="auth-gate__spinner" aria-hidden="true"></span>
+      <p class="auth-gate__text">正在验证登录状态…</p>
+    </div>
+  </div>
+
+  <!-- 内联 SVG 图标雪碧（无外部字体/图标依赖，离线可用） -->
+  <svg class="visually-hidden" aria-hidden="true">
+    <defs>
+      <symbol id="icon-truck" viewBox="0 0 24 24">
+        <path d="M1.5 4.5h12.5v12H1.5z"/><path d="M14 9h3.8l3.2 3.2v4.3H14"/><circle cx="6" cy="18.2" r="1.8"/><circle cx="17" cy="18.2" r="1.8"/>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5"/><path d="m16 16 5.5 5.5"/>
+      </symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 2.8-6.5"/><path d="M3 4v5h5"/>
+      </symbol>
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/>
+      </symbol>
+      <symbol id="icon-error" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8L16.4 9.4"/>
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/>
+      </symbol>
+      <symbol id="icon-history" viewBox="0 0 24 24">
+        <path d="M4 5.5v4.5h4.5"/><path d="M4.6 10A8.3 8.3 0 1 1 4 14"/><path d="M12 8v4.2l3 1.8"/>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
+      </symbol>
+      <symbol id="icon-contrast" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-table" viewBox="0 0 24 24">
+        <rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M9.5 10v9.5"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+        <path d="m6 9.5 6 6 6-6"/>
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
+      </symbol>
+      <symbol id="icon-logout" viewBox="0 0 24 24">
+        <path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14"/><path d="M10 12h10.5M17 8.5 20.5 12 17 15.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="page">
+
+    <!-- 1. 页头 -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">商城交易订单履约执行跟踪看板</h1>
+        <p class="page-subtitle" id="page-subtitle">以供应商接单后的履约交付进展为主线</p>
+      </div>
+      <div class="page-header__meta">
+        <span class="asof-chip">
+          <span class="asof-chip__dot" aria-hidden="true"></span>
+          数据截至 <time id="as-of-date" class="num"></time>
+        </span>
+        <span class="asof-chip" id="user-chip" hidden>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-user"></use></svg>
+          <span id="user-name"></span>
+        </span>
+        <button type="button" class="icon-btn" id="logout-btn" title="退出登录" aria-label="退出登录" hidden>
+          <svg class="icon icon--lg" aria-hidden="true"><use href="#icon-logout"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="切换主题"></button>
+      </div>
+    </header>
+
+    <!-- 2. 筛选区（常用 + 高级两行） -->
+    <section class="card filters" aria-label="筛选条件">
+      <!-- 常用筛选 -->
+      <div class="filters__row">
+        <label class="field">
+          <span class="field__label">日期字段</span>
+          <select class="control" id="filter-date-field">
+            <option value="orderDate">下单日</option>
+            <option value="acceptDate">接单日</option>
+            <option value="plannedArrivalDate">计划到货</option>
+            <option value="actualArrivalDate">实际到货</option>
+            <option value="completedTs">完成日</option>
+          </select>
+        </label>
+
+        <div class="seg" role="group" aria-label="快捷时间范围">
+          <button type="button" class="seg__btn" data-range="all" aria-pressed="true">全部</button>
+          <button type="button" class="seg__btn" data-range="7" aria-pressed="false">近7天</button>
+          <button type="button" class="seg__btn" data-range="30" aria-pressed="false">近30天</button>
+          <button type="button" class="seg__btn" data-range="90" aria-pressed="false">近90天</button>
+          <button type="button" class="seg__btn" data-range="180" aria-pressed="false">近180天</button>
+        </div>
+
+        <div class="field">
+          <input type="date" class="control" id="filter-start-date" aria-label="开始日期">
+          <span class="field__sep">~</span>
+          <input type="date" class="control" id="filter-end-date" aria-label="结束日期">
+        </div>
+
+        <div class="ms" data-multiselect="suppliers">
+          <button type="button" class="ms__trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="ms__title">供应商</span><span class="ms__label">全部</span>
+            <svg class="icon icon--sm ms__caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="ms__menu" hidden></div>
+        </div>
+
+        <div class="ms" data-multiselect="stages">
+          <button type="button" class="ms__trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="ms__title">当前环节</span><span class="ms__label">全部</span>
+            <svg class="icon icon--sm ms__caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="ms__menu" hidden></div>
+        </div>
+
+        <div class="ms" data-multiselect="risks">
+          <button type="button" class="ms__trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="ms__title">风险</span><span class="ms__label">全部</span>
+            <svg class="icon icon--sm ms__caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="ms__menu" hidden></div>
+        </div>
+
+        <div class="search-box">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input type="search" id="filter-keyword" placeholder="搜索订单号 / 供应商 / 商品" aria-label="关键词搜索">
+        </div>
+
+        <button type="button" class="btn" id="reset-filters-btn">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-reset"></use></svg>
+          重置筛选
+        </button>
+      </div>
+
+      <!-- 高级筛选 -->
+      <div class="filters__row filters__row--advanced">
+        <div class="ms" data-multiselect="reasons">
+          <button type="button" class="ms__trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="ms__title">延迟原因</span><span class="ms__label">全部</span>
+            <svg class="icon icon--sm ms__caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </button>
+          <div class="ms__menu" hidden></div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">超期天数</span>
+          <input type="number" class="control control--num" id="filter-overdue-min" placeholder="最小" aria-label="超期天数最小值">
+          <span class="field__sep">—</span>
+          <input type="number" class="control control--num" id="filter-overdue-max" placeholder="最大" aria-label="超期天数最大值">
+        </div>
+
+        <div class="field">
+          <span class="field__label">剩余天数</span>
+          <input type="number" class="control control--num" id="filter-remain-min" placeholder="最小" aria-label="剩余天数最小值">
+          <span class="field__sep">—</span>
+          <input type="number" class="control control--num" id="filter-remain-max" placeholder="最大" aria-label="剩余天数最大值">
+        </div>
+
+        <div class="field">
+          <span class="field__label">环节滞留 ≥</span>
+          <input type="number" class="control control--num" id="filter-dwell-min" placeholder="天数" aria-label="环节滞留天数下限">
+          <span class="field__unit">天</span>
+        </div>
+
+        <div class="field">
+          <span class="field__label">在途时长 ≥</span>
+          <input type="number" class="control control--num" id="filter-transit-min" placeholder="天数" aria-label="在途时长天数下限">
+          <span class="field__unit">天</span>
+        </div>
+
+        <div class="field">
+          <span class="field__label">金额（¥）</span>
+          <input type="number" class="control control--money" id="filter-amount-min" placeholder="最小" aria-label="金额最小值">
+          <span class="field__sep">—</span>
+          <input type="number" class="control control--money" id="filter-amount-max" placeholder="最大" aria-label="金额最大值">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KPI 指标行（6 卡，主卡双倍宽，由 JS 渲染） -->
+    <section class="kpi-grid" id="kpi-row" aria-label="核心指标"></section>
+
+    <!-- 4. 履约链路 · 各环节订单分布 -->
+    <section class="card" aria-labelledby="pipeline-title">
+      <div class="card__header">
+        <h2 class="card__title" id="pipeline-title">履约链路 · 各环节订单分布</h2>
+        <div class="legend" aria-hidden="true">
+          <span class="legend__item"><span class="legend__swatch legend__swatch--ok"></span>未误期订单</span>
+          <span class="legend__item"><span class="legend__swatch legend__swatch--late"></span>其中超期</span>
+        </div>
+        <button type="button" class="view-toggle" data-view-toggle="pipeline" aria-pressed="false">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-table"></use></svg>
+          <span class="view-toggle__text">切换表格</span>
+        </button>
+      </div>
+      <div id="pipeline-body"></div>
+    </section>
+
+    <!-- 5. 三联分析卡 -->
+    <div class="grid-3">
+      <section class="card" aria-labelledby="buckets-title">
+        <div class="card__header">
+          <h2 class="card__title" id="buckets-title">超期天数分布</h2>
+          <button type="button" class="view-toggle" data-view-toggle="buckets" aria-pressed="false">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-table"></use></svg>
+            <span class="view-toggle__text">切换表格</span>
+          </button>
+        </div>
+        <div id="buckets-body"></div>
+      </section>
+
+      <section class="card" aria-labelledby="reasons-title">
+        <div class="card__header">
+          <h2 class="card__title" id="reasons-title">超期原因分布</h2>
+          <button type="button" class="view-toggle" data-view-toggle="reasons" aria-pressed="false">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-table"></use></svg>
+            <span class="view-toggle__text">切换表格</span>
+          </button>
+        </div>
+        <div id="reasons-body"></div>
+      </section>
+
+      <section class="card" aria-labelledby="suppliers-title">
+        <div class="card__header">
+          <h2 class="card__title" id="suppliers-title">供应商履约排行</h2>
+          <span class="card__note">按时交付率 · 最差在前</span>
+          <button type="button" class="view-toggle" data-view-toggle="suppliers" aria-pressed="false">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-table"></use></svg>
+            <span class="view-toggle__text">切换表格</span>
+          </button>
+        </div>
+        <div id="suppliers-body"></div>
+      </section>
+    </div>
+
+    <!-- 6. 超期订单数趋势 -->
+    <section class="card" aria-labelledby="trend-title">
+      <div class="card__header">
+        <h2 class="card__title" id="trend-title">超期订单数趋势</h2>
+        <span class="badge badge--danger" id="trend-latest"></span>
+        <button type="button" class="view-toggle" data-view-toggle="trend" aria-pressed="false">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#icon-table"></use></svg>
+          <span class="view-toggle__text">切换表格</span>
+        </button>
+      </div>
+      <div id="trend-body"></div>
+    </section>
+
+    <!-- 7. 订单履约明细表 -->
+    <section class="card table-card" aria-labelledby="table-title">
+      <div class="table-card__head">
+        <h2 class="card__title" id="table-title">订单履约明细表</h2>
+        <span class="card__note" id="table-summary"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead id="orders-thead"></thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 订单履约详情弹窗 -->
+  <dialog class="modal" id="order-detail-dialog" aria-labelledby="modal-order-id">
+    <div class="modal__head">
+      <div class="modal__title-group">
+        <h2 class="modal__title" id="modal-order-id"></h2>
+        <span id="modal-order-badge"></span>
+      </div>
+      <button type="button" class="icon-btn" id="modal-close-x" aria-label="关闭弹窗">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="modal-order-body"></div>
+    <div class="modal__foot">
+      <button type="button" class="btn" id="modal-close-btn">关闭</button>
+    </div>
+  </dialog>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

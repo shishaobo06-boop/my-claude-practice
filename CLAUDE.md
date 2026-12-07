@@ -4,62 +4,67 @@
 
 ## 项目形态
 
-当前仓库只有一个交付物：`订单履约跟踪看板.html`。它是一个自包含的静态看板页面，CSS 和 JavaScript 都内联在同一个 HTML 文件中。仓库里没有构建系统、包管理清单、测试运行器、后端服务或外部数据源配置。
+本仓库是"订单履约跟踪看板"的协作工作区，按角色分工为三个目录：
 
-请把这个 HTML 文件同时视为看板功能的实现文件和当前行为的事实来源。
+| 目录 | 角色 | 内容 | 地位 |
+|---|---|---|---|
+| `001产品经理/` | 产品 | `订单履约跟踪看板-PRD-产品经理.md`（v1.1.0） | **需求与口径的唯一事实来源**（第 4 章口径定义、第 5 章功能需求；9.2 有交接导读） |
+| `002产品UI原型(美术设计)/` | UI 美术 | `看板-方案1-美工设计.html`（单文件，Tailwind CDN，功能完整） | 视觉探索稿，仅供参考，不再迭代 |
+| `003前端设计师/` | 前端 | 多文件静态工程 + 登录页（见下） | **当前活跃交付物，所有功能开发在此进行** |
+| `004数据库脚本/` | DBA | MySQL 8.4 建库脚本 + 种子数据 + 口径查询（Docker 容器 `fulfillment-mysql`，端口 3307，库名 `fulfillment`；V1.1 新增 users 用户表） | v1.1 真实数据接入的库表基座；种子数据与前端 `data.js` 同源（`node tools/export_seed.js` 重新导出） |
+| `005后端工程师/` | 后端 | Node.js + Express + mysql2 原生 SQL（`npm start`，端口 3000） | REST API（`/api/orders`）+ 托管前端页面；连接配置在 `.env` |
+
+`003前端设计师/` 的结构与修改约定详见其 `README.md`，要点：
+
+- `index.html` + `login.html` + `assets/css/{tokens,main}.css` + `assets/js/{data,app}.js`，无构建、无外部依赖（无 CDN / 网络字体 / 图标库）。页面需经 005 托管访问并登录；`file://` 直开只会显示登录提示遮罩。
+- 视觉规范来自 `003前端设计师/design/DESIGN.md`（Stitch「Fulfillment Command」），stitch 原始静态原型也归档在 `design/` 下。
+- 修改看板功能时改 `003`；不要去改 `002` 的美术稿。
 
 ## 常用命令
 
-本地打开看板：
+启动完整应用（前端 + API + 数据库，推荐方式）：
 
 ```powershell
-start .\订单履约跟踪看板.html
+docker start fulfillment-mysql          # 数据库（若已在运行会提示，无碍）
+cd .\005后端工程师; npm start           # 然后浏览器打开 http://localhost:3000/
 ```
 
-用 Node 运行内置的数据生成校验。该命令会提取内联脚本，执行其中纯数据/校验逻辑，并打印汇总结果。它不需要浏览器，因为 DOM 初始化已被 `typeof document !== 'undefined'` 保护：
+单独打开前端（无后端、无登录会话时只显示提示遮罩，不展示业务数据）：
 
 ```powershell
-node -e "const fs=require('fs'); const p='e:/claude_cangku/001/订单履约跟踪看板.html'; const html=fs.readFileSync(p,'utf8'); const m=html.match(/<script>([\s\S]*)<\/script>/); if(!m){throw new Error('script not found')} const fn=new Function(m[1]+'\nreturn {total:ORDERS.length, suppliers:SUPPLIERS.length, stages:STAGES, risks:ORDERS.reduce((a,o)=>(a[o._cls.risk]=(a[o._cls.risk]||0)+1,a),{}), stageAvg:STAGE_AVG};'); console.log(JSON.stringify(fn(),null,2));"
+start .\003前端设计师\index.html
 ```
 
-当前仓库没有单独的 lint、build 或单元测试命令。
+数据逻辑校验（无浏览器环境，data.js 加载时即执行护栏校验，随后打印汇总）：
 
-## 架构与数据流
+```powershell
+node .\003前端设计师\scripts\validate.js
+```
 
-该文件是一个单页面应用，结构如下：
+当前仓库没有 lint、build 或单元测试命令。
 
-- 顶部 CSS 定义主题令牌、明暗模式作用域、布局、表格、弹窗、提示浮层和可访问性兜底样式。
-- HTML body 定义页面骨架：页头、两行筛选区（常用筛选 + 高级筛选）、KPI 行、履约链路卡片、三个分析卡片、趋势卡片、明细表、弹窗和 tooltip。
-- `<script>` 先从纯工具函数和数据逻辑开始，然后才进入 DOM 渲染代码。
+## 架构与数据流（003 工程）
 
-核心数据流：
-
-1. `genOrders()` 根据 `INFLIGHT_SPECS` 和每个供应商的已完成订单配额生成示例订单。
-2. `computeStageAvg()` 计算每个环节的平均滞留天数。
-3. `classifyOrder()` 为每个订单分配风险类别：`overdue`、`arrivedLate`、`warn`、`ok`、`doneOk` 或 `doneLate`。
-4. `validateOrders()` 校验数据生成约束和预期风险标签。
-5. `applyFilters()` 根据 `state` 生成当前筛选切片；它同时处理日期字段/范围、多选条件、数值范围和关键词搜索。
-6. `renderAll()` 基于该切片重新渲染 KPI、图表、趋势和明细表。
-
-重要实现细节：
-
-- `TODAY` 是当前本地日期的零点。所有示例日期都以它为基准生成，因此指标会随打开页面的日期变化。
-- 风险分类集中在 `classifyOrder()` 中，并依赖 `STAGE_AVG`；如果修改业务规则，通常需要同步更新 `classifyOrder()` 和 `validateOrders()`。
-- `activeOverdueAt()` 是历史超期口径的统一计算函数，被 KPI 增减、迷你趋势线和趋势图共用。
-- `state` 保存筛选条件、排序字段/方向、主题以及图/表视图切换状态。筛选状态包括：`preset/dateField/dateStart/dateEnd`、`suppliers/stages/risks/reasons` 多选数组、`overdueMin/overdueMax/remainMin/remainMax/dwellMin/transitMin/amountMin/amountMax` 数值范围，以及 `search`。大多数交互最终都会调用 `renderAll()`。其中 `dwellMin`（环节滞留）和 `transitMin`（在途时长，接单至今的天数）都只作用于在途订单，设置后已完成订单会被排除。
-- 多选筛选由 `buildMs()` 生成 checkbox 下拉；空数组表示“全部”。`syncFilterControls()` 负责把 `state` 回写到日期、数字、多选和搜索控件。
-- 履约链路图和供应商排行的点击筛选通过 `setStageFilter()` / `setSupplierFilter()` 切换多选数组，而不是设置单选值。
-- `lastSlice` 会保留当前筛选结果，用于明细表排序和趋势图 resize 重绘。
-- 弹窗由 `openModal()` 填充，展示字段与明细表使用同一套派生数据。
+- `assets/js/data.js`：纯数据逻辑，无 DOM 依赖，可被 Node 直接 require。
+  - 数据源 API 优先：请求 `/api/orders` 读 MySQL（PRD 7.2 契约）；2.5 秒超时、接口失败或数据未过护栏时回退内置模拟数据，副标题显示实际数据源。
+  - 常量字典：`STAGES`（六环节）、`DELAY_REASONS`（七类原因 + 建议动作）、`RISK_META`（六类风险的文案/图标/色阶）、`SUPPLIERS`、`ITEMS`。
+  - `generateOrders()` 生成确定性 150 单（50 在途 + 100 已完成，固定种子，日期以打开当日回推）。
+  - `STAGE_AVG` 各环节历史滞留均值（预警滞留阈值基线）。
+  - 派生字段在加载时统一计算并挂到 `o._cls`（当前环节、滞留 `dwellDays`、在途时长 `transitDays`、超期天数、风险类别）；校验护栏（时间线乱序、误期单缺原因、风险标签与配额不符）直接抛错。
+  - `isOverdueAtDate()` 是历史"仍处超期"口径的统一函数，趋势图、KPI 环比、迷你趋势线共用。
+- `assets/js/app.js`：IIFE，状态与渲染。
+  - 启动门禁：先请求 `/api/auth/me` 验证 httpOnly Cookie 会话，通过后才取数、渲染并移除全屏遮罩；`file://` 直开或后端离线只显示提示，不渲染数据（PRD 5.12）。退出登录调 `/api/auth/logout`。
+  - `state` 保存筛选（日期字段/快捷区间/起止日期、四个多选 Set、关键词、各数值区间含 `transitMin`）、排序（`sortKey/sortDir`）、主题、各卡片图⇄表视图（`viewTable`）。
+  - `getFilteredOrders()` 由 `state` 生成当前切片；`renderAll()` 用切片重绘 KPI / 链路 / 三联分析 / 趋势 / 明细表，并把切片存入 `lastSlice` 供排序与 resize 重绘复用。
+  - 多选下拉由 `MULTI_CONFIGS` 驱动；数值筛选绑定在 `numBindings`；两者是新增筛选条件的挂点。
+  - 主题三态循环（auto/light/dark）写入 `<html data-theme>`，持久化 key：`fulfillment_theme_mode`。
+- 明细表"超期/剩余"排序语义：误期单（含曾超期完成）按超期天数在前，在途未超期按剩余天数升序居中，按时完成单垫底（`getSortValue` 中的分段取值，勿改回单纯 `-remainDays`，否则历史完成单会排到最前）。
 
 ## 修改指导
 
-修改看板时：
-
-- 除非用户明确要求引入框架、打包器或后端，否则保持单文件、无构建的约束。
-- 除非需求本身要调整业务模型，否则保留现有风险词汇和环节顺序。
-- 如果修改数据生成规则，需要在同一次改动中更新 `validateOrders()` 的校验预期。
-- 如果新增指标或图表，优先基于传入渲染函数的当前筛选 `slice` 派生数据，而不是直接读取全局 `ORDERS`。
-- 新增筛选条件时，通常需要同时改四处：`state` 默认值、`applyFilters()`、`syncFilterControls()`、`init()` 中的控件事件或多选构建。
-- 如果筛选条件会影响图表行高亮，同步检查 `renderPipeline()` / `renderSuppliers()` 中的 active 判断。
-- 新增交互时，保持与现有模式一致：图/表视图切换、筛选同步、键盘操作和弹窗行为都应沿用当前实现方式。
+- 保持无构建、零外部依赖的约束；除非用户明确要求，不引入框架、打包器或 CDN 资源。
+- 业务口径（环节顺序、风险词汇、阈值规则）以 PRD 第 4 章为准；调整业务规则时同步修改 `data.js` 的分类逻辑与 `scripts/validate.js` 的预期，并回写 PRD。
+- 新增指标/图表时，从传入渲染函数的当前筛选切片派生数据，不要直接读全局 `ORDERS`。
+- 新增筛选条件需同步四处：`state` 默认值、`getFilteredOrders()`、重置逻辑、事件绑定（`MULTI_CONFIGS` 或 `numBindings`）。
+- 新增视觉样式优先使用 `tokens.css` 中已有令牌；新增颜色需同时给出明暗两套值。
+- 修改后跑 `node .\003前端设计师\scripts\validate.js`；涉及交互时可用 Playwright（本机用 `channel="msedge"` 走系统 Edge，无需下载 Chromium）做冒烟验证。

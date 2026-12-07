@@ -1,0 +1,22 @@
+{
+  "name": "fulfillment-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "订单履约跟踪看板 · 后端 API（PRD v1.1 真实数据接入）",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.11.5"
+  }
+}
